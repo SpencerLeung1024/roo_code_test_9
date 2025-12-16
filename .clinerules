@@ -13,6 +13,7 @@
 - - Phone play area size
 - - Paddle size
 - - Max angle of the point's direction when it bounces off a paddle
+- - Some limitations on computer opponents (paddle position error, max speed, etc.)
 
 ### Player Selection:
 - The first client to connect to the server gets to change which dimension of Pong, the game settings, and which unoccupied sides are computer opponents or walls
