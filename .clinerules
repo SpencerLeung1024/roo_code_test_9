@@ -31,6 +31,7 @@
 - - R, F: Z axis control (4D)
 - Mouse: X and Y axis control
 - Phone (when connected): X, Y, and Z axis control
+- Mouse and phone have no paddle movement speed limitations
 
 ### Phone:
 - The phone does not show the game. It just sends position information to the server as if it were the player
