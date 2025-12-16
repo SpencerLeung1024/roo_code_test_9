@@ -41,7 +41,7 @@
 
 ## Rules:
 - You have a limited context window. You start in a top-level Orchestrator task that cannot write anything, but can create Architect, Code, and Debug subtasks. I recommend you break this task down into small steps and leave frequent notes (.md files, etc.) for yourself
-- The only architectural specification is to make a web app that uses Three.js
+- The only architectural specification is to make a web page that uses Three.js
 - You decide how the client and server talk to each other and what other frameworks to use
 - Use the terminal to install dependencies
 - All files must go inside your short name folder
