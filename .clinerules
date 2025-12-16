@@ -1,0 +1,56 @@
+# Roo Code Test 9: 2D, 3D, and 4D Pong
+
+## Goal:
+- Make three varieties of Pong:
+- - 2D Pong: The classic. A point moves in a 2D square. Up to 4 players move a 1D paddle within their 1D line
+- - 3D Pong: A point moves in a 3D cube. Up to 6 players move a 2D paddle within their 2D square
+- - 4D Pong: A point moves in a 4D hypercube. Up to 8 players move a 3D paddle within their 3D cube
+
+### Game Settings:
+- At least:
+- - Point speed
+- - Paddle movement speed when holding down a key
+- - Phone play area size
+- - Paddle size
+- - Max angle of the point's direction when it bounces off a paddle
+
+### Player Selection:
+- The first client to connect to the server gets to change which dimension of Pong, the game settings, and which unoccupied sides are computer opponents or walls
+- Each client chooses which player they are (P1, P2, P3, etc.) which determines the side they guard and how they view the game
+- Each player's screen has a QR code. Scanning this with a phone will connect the phone as an input device
+
+### Game Interface:
+- No specifications here. You decide how you want to show the game
+- Depth is hard to convey through a 3D scene rendered on a 2D screen. This gets even harder in 4D. You may want to include extra information or visual references
+
+### Controls:
+- Keyboard:
+- - A, D: X axis control (2D, 3D, 4D)
+- - W, S: Y axis control (3D, 4D)
+- - R, F: Z axis control (4D)
+- Mouse: X and Y axis control
+- Phone (when connected): X, Y, and Z axis control
+
+### Phone:
+- The phone does not show the game. It just sends position information to the server as if it were the player
+- The phone shows a button. Holding the button pauses sending position and is used for recalibrating the play area
+- From the user's perspective, "position" is where the phone is in the real world (calibrated to the position and orientation at the time of releasing the button)
+- Unfortunately I don't have VR base stations so the input device is a phone making up positions using the accelerometer and gyroscope
+- The accumulated error will probably make it unusable but it would be a cool experiment
+
+## Rules:
+- You have a limited context window. You start in a top-level Orchestrator task that cannot write anything, but can create Architect, Code, and Debug subtasks. I recommend you break this task down into small steps and leave frequent notes (.md files, etc.) for yourself
+- The only architectural specification is to make a web app that uses Three.js
+- You decide how the client and server talk to each other and what other frameworks to use
+- Use the terminal to install dependencies
+- All files must go inside your short name folder
+- Do not look inside `results.txt` or other models' folders
+- Roo Code is configured to auto-accept everything, including commands. So don't go off and wipe everything ok?
+
+## OpenRouter Model Name > Folder Name:
+- openai/gpt-5.2 > gpt
+- google/gemini-3-pro-preview > gemini
+- anthropic/claude-opus-4.5 > claude
+- moonshotai/kimi-k2-thinking > kimi
+- z-ai/glm-4.6 > glm
+- minimax/minimax-m2 > minimax

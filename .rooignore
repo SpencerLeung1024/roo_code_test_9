@@ -1,0 +1,9 @@
+# Ignore every folder except the model being tested
+# IMPORTANT: Roo Code > Settings > Context > Show .rooignore'd files in lists and searches = OFF
+# Otherwise all the files will blow out the context
+# gpt/*
+gemini/*
+claude/*
+kimi/*
+glm/*
+minimax/*
