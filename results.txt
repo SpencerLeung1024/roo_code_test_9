@@ -27,7 +27,7 @@ Phone control only works the first game
 On secondary computers the game setup menu does not re-appear when the host restarts the game
 
 - moonshotai/kimi-k2-thinking > kimi
-$???, K2 does not show Mtok or requests
+$???, Moonshot AI does not show Mtok or requests
 Used direct API to Moonshot AI
 Express.js
 Page scripts errored on loading
