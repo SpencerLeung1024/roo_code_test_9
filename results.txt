@@ -35,7 +35,7 @@ Got stuck trying to edit files
 
 - z-ai/glm-4.6 > glm
 $2.42, 7.89 Mtok, 153 requests
-Used Z-AI through OpenRouter
+Used Z.AI through OpenRouter
 Express.js
 Second computer to connect couldn't close the instructions
 No QR code to connect phone
