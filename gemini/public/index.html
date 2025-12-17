@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multidimensional Pong</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body { margin: 0; overflow: hidden; background: #111; color: #fff; font-family: sans-serif; }
+        #ui-layer { position: absolute; top: 0; left: 0; width: 100%; padding: 20px; pointer-events: none; }
+        #controls { pointer-events: auto; margin-bottom: 20px; }
+        button, input { pointer-events: auto; padding: 8px; margin-right: 10px; }
+    </style>
+</head>
+<body>
+    <div id="ui-layer">
+        <h1>Multidimensional Pong</h1>
+        <div id="controls">
+            <select id="dimension-select">
+                <option value="2">2D Pong</option>
+                <option value="3">3D Pong</option>
+                <option value="4">4D Pong</option>
+            </select>
+            <button id="create-btn">Create Game</button>
+            <input type="text" id="room-input" placeholder="Room ID">
+            <button id="join-btn">Join Game</button>
+        </div>
+        
+        <div id="settings-panel" style="display: none; margin-top: 20px; border: 1px solid #444; padding: 10px; background: rgba(0,0,0,0.8);">
+            <h3>Game Settings</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <label>Ball Speed: <input type="number" id="ball-speed" value="1" step="0.1"></label>
+                <label>Paddle Speed: <input type="number" id="paddle-speed" value="2" step="0.1"></label>
+                <label>Paddle Size: <input type="number" id="paddle-size" value="20"></label>
+                <label>Max Bounce Angle: <input type="number" id="max-angle" value="45"></label>
+                <label>AI Reaction Delay (frames): <input type="number" id="ai-delay" value="5"></label>
+                <label>AI Error Margin: <input type="number" id="ai-error" value="10"></label>
+            </div>
+            <button id="update-settings-btn" style="margin-top: 10px;">Update Settings</button>
+        </div>
+
+        <div id="players-panel" style="display: none; margin-top: 20px; border: 1px solid #444; padding: 10px; background: rgba(0,0,0,0.8);">
+            <h3>Players & AI</h3>
+            <div id="players-list"></div>
+        </div>
+
+        <div id="status">Connecting...</div>
+        <div id="qrcode-container" style="margin-top: 20px; display: none;">
+            <p>Scan to control with phone:</p>
+            <canvas id="qrcode"></canvas>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.1/build/qrcode.min.js"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <script src="js/Renderer.js"></script>
+    <script src="js/InputHandler.js"></script>
+    <script src="js/GameManager.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

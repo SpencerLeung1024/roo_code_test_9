@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pong Controller</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background-color: #222;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            touch-action: none; /* Prevent zooming/scrolling */
+        }
+        #status {
+            margin-bottom: 20px;
+            font-size: 1.2em;
+        }
+        button {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 5px;
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+            margin: 10px;
+        }
+        button:active {
+            background-color: #0056b3;
+        }
+        #recalibrateBtn {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background-color: #dc3545;
+            font-size: 1.5em;
+            display: none; /* Hidden until connected */
+        }
+        #recalibrateBtn:active {
+            background-color: #a71d2a;
+        }
+    </style>
+</head>
+<body>
+    <div id="status">Connecting...</div>
+    <button id="connectBtn">Start Controller</button>
+    <button id="recalibrateBtn">Hold to Recalibrate</button>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="js/mobile.js"></script>
+</body>
+</html>
