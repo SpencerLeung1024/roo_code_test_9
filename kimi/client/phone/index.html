@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Pong Controller</title>
+    <link rel="stylesheet" href="css/phone.css">
+</head>
+<body>
+    <div id="phone-container">
+        <div id="connection-status" class="disconnected">
+            Connecting...
+        </div>
+        
+        <div id="control-area">
+            <div id="control-visualization">
+                <div id="control-crosshair"></div>
+            </div>
+        </div>
+        
+        <div id="axis-indicators">
+            <div class="axis-indicator">
+                X: <span id="x-value">0.00</span>
+            </div>
+            <div class="axis-indicator">
+                Y: <span id="y-value">0.00</span>
+            </div>
+            <div class="axis-indicator">
+                Z: <span id="z-value">0.00</span>
+            </div>
+        </div>
+        
+        <div id="control-info">
+            <div id="position-display">
+                Position: <span id="position-text">Center</span>
+            </div>
+            <button id="calibration-btn">Hold to Calibrate</button>
+        </div>
+        
+        <div id="connection-info">
+            <div>Server: <span id="server-url">-</span></div>
+            <div>Player: <span id="player-id">-</span></div>
+        </div>
+    </div>
+
+    <!-- Dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
+    
+    <!-- Application Scripts -->
+    <script src="js/phone.js"></script>
+</body>
+</html>

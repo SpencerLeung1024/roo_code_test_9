@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Dimensional Pong</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Game Canvas -->
+        <div id="game-canvas-container">
+            <canvas id="game-canvas"></canvas>
+        </div>
+        
+        <!-- UI Overlay -->
+        <div id="ui-overlay">
+            <!-- Main Menu -->
+            <div id="main-menu" class="menu">
+                <h1>Multi-Dimensional Pong</h1>
+                
+                <div id="connection-status" class="connection-status">Disconnected</div>
+                
+                <div id="player-selection">
+                    <h2>Select Player</h2>
+                    <div class="player-buttons">
+                        <button class="player-btn" data-player="P1">Player 1</button>
+                        <button class="player-btn" data-player="P2">Player 2</button>
+                        <button class="player-btn" data-player="P3">Player 3</button>
+                        <button class="player-btn" data-player="P4">Player 4</button>
+                        <button class="player-btn" data-player="P5">Player 5</button>
+                        <button class="player-btn" data-player="P6">Player 6</button>
+                        <button class="player-btn" data-player="P7">Player 7</button>
+                        <button class="player-btn" data-player="P8">Player 8</button>
+                    </div>
+                </div>
+                
+                <div id="dimension-selection">
+                    <h2>Select Dimension</h2>
+                    <button class="dimension-btn active" data-dimension="2D">2D Pong</button>
+                    <button class="dimension-btn" data-dimension="3D">3D Pong</button>
+                    <button class="dimension-btn" data-dimension="4D">4D Pong</button>
+                </div>
+                
+                <div id="player-type-selection">
+                    <h2>Player Types</h2>
+                    <div class="player-type-controls">
+                        <div class="player-type-row" data-player="P1">
+                            <span>P1:</span>
+                            <select class="player-type-select">
+                                <option value="wall">Wall</option>
+                                <option value="computer">Computer</option>
+                                <option value="human">Human</option>
+                            </select>
+                        </div>
+                        <div class="player-type-row" data-player="P2">
+                            <span>P2:</span>
+                            <select class="player-type-select">
+                                <option value="wall">Wall</option>
+                                <option value="computer">Computer</option>
+                                <option value="human">Human</option>
+                            </select>
+                        </div>
+                        <div class="player-type-row" data-player="P3">
+                            <span>P3:</span>
+                            <select class="player-type-select">
+                                <option value="wall">Wall</option>
+                                <option value="computer">Computer</option>
+                                <option value="human">Human</option>
+                            </select>
+                        </div>
+                        <div class="player-type-row" data-player="P4">
+                            <span>P4:</span>
+                            <select class="player-type-select">
+                                <option value="wall">Wall</option>
+                                <option value="computer">Computer</option>
+                                <option value="human">Human</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="start-game-btn" class="primary-btn">Start Game</button>
+                <button id="settings-btn" class="secondary-btn">Settings</button>
+            </div>
+            
+            <!-- Game UI -->
+            <div id="game-ui" class="menu hidden">
+                <div id="game-info">
+                    <div id="score-display">No scores yet</div>
+                    <div id="dimension-display">2D Pong</div>
+                    <div id="fps-display">FPS: 0</div>
+                    <div id="latency-display">Latency: 0ms</div>
+                </div>
+                
+                <div id="game-controls">
+                    <button id="pause-btn" class="control-btn">Pause</button>
+                    <button id="settings-btn-game" class="control-btn">Settings</button>
+                    <button id="qr-code-btn" class="control-btn">Phone Controller</button>
+                    <button id="back-to-menu-btn" class="control-btn">Main Menu</button>
+                </div>
+                
+                <div id="qr-code-container">
+                    <h3>Phone Controller</h3>
+                    <div id="qr-code"></div>
+                    <p>Scan to connect phone</p>
+                </div>
+                
+                <div id="controls-info">
+                    <h3>Controls</h3>
+                    <div class="control-list">
+                        <p><strong>Keyboard:</strong></p>
+                        <p>A/D: X-axis control</p>
+                        <p>W/S: Y-axis control</p>
+                        <p>R/F: Z-axis control (4D)</p>
+                        <p><strong>Mouse:</strong></p>
+                        <p>Move: X/Y axes control</p>
+                        <p>Click: Lock mouse pointer</p>
+                        <p><strong>Phone:</strong></p>
+                        <p>Tilt: Multi-axis control</p>
+                        <p>Button: Calibrate position</p>
+                    </div>
+                </div>
+                
+                <div id="performance-info">
+                    <h3>Performance</h3>
+                    <div id="performance-stats">
+                        <p>Server Updates: <span id="server-update-rate">0</span> Hz</p>
+                        <p>Interpolation Delay: <span id="interpolation-delay">100</span> ms</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Settings Menu -->
+            <div id="settings-menu" class="menu hidden">
+                <h2>Game Settings</h2>
+                
+                <div class="settings-tabs">
+                    <button class="tab-btn active" data-tab="game">Game</button>
+                    <button class="tab-btn" data-tab="computer">Computer</button>
+                    <button class="tab-btn" data-tab="advanced">Advanced</button>
+                </div>
+                
+                <div id="game-settings" class="tab-content">
+                    <div class="setting-group">
+                        <label for="ball-speed">Ball Speed:</label>
+                        <input type="range" id="ball-speed" min="0.01" max="0.1" step="0.01" value="0.02">
+                        <span id="ball-speed-value">0.02</span>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <label for="paddle-speed">Paddle Speed:</label>
+                        <input type="range" id="paddle-speed" min="0.01" max="0.2" step="0.01" value="0.05">
+                        <span id="paddle-speed-value">0.05</span>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <label for="paddle-size">Paddle Size:</label>
+                        <input type="range" id="paddle-size" min="0.1" max="0.8" step="0.05" value="0.3">
+                        <span id="paddle-size-value">0.3</span>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <label for="play-area-size">Play Area Size:</label>
+                        <input type="range" id="play-area-size" min="1.0" max="4.0" step="0.1" value="2.0">
+                        <span id="play-area-size-value">2.0</span>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <label for="max-bounce-angle">Max Bounce Angle:</label>
+                        <input type="range" id="max-bounce-angle" min="0.5" max="2.0" step="0.1" value="1.0">
+                        <span id="max-bounce-angle-value">1.0</span>
+                    </div>
+                </div>
+                
+                <div id="computer-settings" class="tab-content hidden">
+                    <div class="setting-group">
+                        <label for="computer-error">Computer Error:</label>
+                        <input type="range" id="computer-error" min="0.0" max="0.5" step="0.05" value="0.1">
+                        <span id="computer-error-value">0.1</span>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <label for="computer-max-speed">Computer Max Speed:</label>
+                        <input type="range" id="computer-max-speed" min="0.01" max="0.1" step="0.01" value="0.03">
+                        <span id="computer-max-speed-value">0.03</span>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <label for="computer-reaction-time">Computer Reaction Time:</label>
+                        <input type="range" id="computer-reaction-time" min="0.1" max="2.0" step="0.1" value="0.5">
+                        <span id="computer-reaction-time-value">0.5</span>
+                    </div>
+                </div>
+                
+                <div id="advanced-settings" class="tab-content hidden">
+                    <div class="setting-group">
+                        <label for="interpolation-delay">Interpolation Delay:</label>
+                        <input type="range" id="interpolation-delay" min="50" max="200" step="10" value="100">
+                        <span id="interpolation-delay-value">100</span>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <label>
+                            <input type="checkbox" id="client-prediction" checked>
+                            Client-side Prediction
+                        </label>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <label>
+                            <input type="checkbox" id="server-reconciliation" checked>
+                            Server Reconciliation
+                        </label>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <label for="winning-score">Winning Score:</label>
+                        <input type="range" id="winning-score" min="5" max="20" step="1" value="10">
+                        <span id="winning-score-value">10</span>
+                    </div>
+                </div>
+                
+                <div class="settings-actions">
+                    <button id="apply-settings-btn" class="primary-btn">Apply Settings</button>
+                    <button id="save-preset-btn" class="secondary-btn">Save Preset</button>
+                    <button id="load-preset-btn" class="secondary-btn">Load Preset</button>
+                    <button id="back-to-game-btn" class="secondary-btn">Back to Game</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    
+    <!-- Shared Constants -->
+    <script src="../shared/constants.js"></script>
+    
+    <!-- Game Loop -->
+    <script src="js/GameLoop.js"></script>
+    
+    <!-- Configuration -->
+    <script src="js/ui/GameConfig.js"></script>
+    
+    <!-- Renderer Components -->
+    <script src="js/renderer/ThreeJSCanvas.js"></script>
+    <script src="js/renderer/DimensionRenderer.js"></script>
+    
+    <!-- Input Handlers -->
+    <script src="js/input/KeyboardInput.js"></script>
+    <script src="js/input/MouseInput.js"></script>
+    <script src="js/input/PhoneInput.js"></script>
+    
+    <!-- UI Components -->
+    <script src="js/ui/GameUI.js"></script>
+    <script src="js/ui/QRCodeGenerator.js"></script>
+    
+    <!-- Main Application -->
+    <script src="js/main.js"></script>
+</body>
+</html>
