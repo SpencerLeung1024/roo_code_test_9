@@ -7,6 +7,12 @@ No paddle size or AI difficulty settings
 There is no information on where the ball is in 3D and 4D
 
 - google/gemini-3-pro-preview > gemini
+$3.82, 4.44 Mtok, 211 requests
+Express.js
+2D game area is scaled incorrectly
+Unable to configure sides between AI or wall
+Broken axes inputs in 3D and 4D
+Phone control doesn't work
 
 - anthropic/claude-opus-4.5 > claude
 
