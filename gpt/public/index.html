@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>N-D Pong (2D/3D/4D) — Display</title>
+    <link rel="stylesheet" href="/style.css" />
+
+    <!-- Three.js via import map (no build step) -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="layout">
+      <header>
+        <div class="title">N-D Pong</div>
+        <div class="sub">Server-authoritative · Display client</div>
+      </header>
+
+      <main>
+        <div id="left">
+          <canvas id="game"></canvas>
+          <div id="hud"></div>
+        </div>
+
+        <div id="right">
+          <section class="panel">
+            <div class="row"><span class="k">Room</span><span id="roomId" class="v">—</span></div>
+            <div class="row"><span class="k">Conn</span><span id="connId" class="v">—</span></div>
+            <div class="row"><span class="k">Admin</span><span id="isAdmin" class="v">—</span></div>
+            <div class="row"><span class="k">Claimed</span><span id="claimed" class="v">—</span></div>
+            <div class="row">
+              <span class="k">Share</span>
+              <span class="v"><a id="shareLink" href="#" target="_blank" rel="noreferrer">—</a></span>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panelTitle">Slots</div>
+            <div id="slots"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panelTitle">Admin</div>
+            <div class="small">Only the first connected display client may change these.</div>
+
+            <div class="row">
+              <label class="k" for="dimension">Dimension</label>
+              <select id="dimension" class="v">
+                <option value="2">2D</option>
+                <option value="3">3D</option>
+                <option value="4">4D</option>
+              </select>
+            </div>
+
+            <div class="row">
+              <label class="k" for="pointSpeed">Point speed</label>
+              <input id="pointSpeed" class="v" type="number" step="0.05" min="0.05" max="10" />
+            </div>
+            <div class="row">
+              <label class="k" for="paddleSpeed">Paddle speed</label>
+              <input id="paddleSpeed" class="v" type="number" step="0.05" min="0.05" max="10" />
+            </div>
+            <div class="row">
+              <label class="k" for="playAreaHalfSize">Half size</label>
+              <input id="playAreaHalfSize" class="v" type="number" step="0.05" min="0.2" max="10" />
+            </div>
+            <div class="row">
+              <label class="k" for="maxBounceAngleDeg">Max bounce°</label>
+              <input id="maxBounceAngleDeg" class="v" type="number" step="1" min="0" max="80" />
+            </div>
+            <div class="row">
+              <button id="applySettings" class="btn">Apply settings</button>
+              <button id="resetRoom" class="btn">Reset</button>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="panelTitle">Side types</div>
+            <div class="small">Set each side to <b>human</b>, <b>ai</b>, or <b>wall</b>. Only admin can edit.</div>
+            <div id="sideConfig" class="sideConfig"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panelTitle">Controls</div>
+            <div class="small">
+              Keyboard (claimed slot):
+              <ul>
+                <li><b>A/D</b>: u axis</li>
+                <li><b>W/S</b>: v axis (3D/4D)</li>
+                <li><b>R/F</b>: t axis (4D)</li>
+              </ul>
+              Mouse: click/drag in canvas sends an absolute target (u/v).
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+
+    <script type="module" src="/client.js"></script>
+  </body>
+</html>
+

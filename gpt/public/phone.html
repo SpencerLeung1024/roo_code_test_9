@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+    <title>N-D Pong — Phone Controller</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b0f14;
+        --panel: #111823;
+        --text: #e6edf3;
+        --muted: #9fb0c0;
+        --accent: #74c0fc;
+        --border: rgba(255, 255, 255, 0.08);
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      }
+      .wrap {
+        padding: 14px;
+        display: grid;
+        gap: 12px;
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 12px;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 6px 0;
+      }
+      .k {
+        color: var(--muted);
+      }
+      .btn {
+        width: 100%;
+        padding: 14px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+        font-size: 16px;
+      }
+      .btn:active {
+        background: rgba(255, 255, 255, 0.12);
+      }
+      .hold {
+        height: 180px;
+        font-weight: 700;
+      }
+      .hint {
+        color: var(--muted);
+        line-height: 1.35;
+        font-size: 13px;
+      }
+      code {
+        color: var(--accent);
+      }
+      #debug {
+        white-space: pre;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="panel">
+        <div class="row"><span class="k">Room</span><span id="room">—</span></div>
+        <div class="row"><span class="k">Player</span><span id="player">—</span></div>
+        <div class="row"><span class="k">Bind code</span><span id="code">—</span></div>
+        <div class="row"><span class="k">WS</span><span id="ws">connecting…</span></div>
+      </div>
+
+      <button id="enable" class="btn">Enable motion</button>
+      <button id="hold" class="btn hold">Hold to pause + recalibrate</button>
+
+      <div class="panel hint">
+        <div>
+          How it works:
+          <ul>
+            <li>Hold button: stops sending pose (<code>paused=true</code>).</li>
+            <li>Release: sets current orientation as origin; future pose is relative.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div id="debug">—</div>
+      </div>
+    </div>
+
+    <script type="module" src="/phone.js"></script>
+  </body>
+</html>
+
