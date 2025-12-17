@@ -1,4 +1,4 @@
-// Enhanced input handler for 2D Pong with keyboard (A/D) and mouse controls
+// Enhanced input handler for 2D and 3D Pong with keyboard (A/D, W/S) and mouse controls
 class Input {
     constructor() {
         // Input state
@@ -31,6 +31,9 @@ class Input {
         // Performance tracking
         this.lastUpdateTime = 0;
         this.updateInterval = 16; // ~60 FPS
+        
+        // Current game dimension for input mapping
+        this.currentDimension = '2D';
         
         this.init();
     }
@@ -82,7 +85,11 @@ class Input {
         this.keys[key] = true;
         
         // Prevent default for game keys to avoid scrolling
-        if (['a', 'd', 'w', 's', 'r', 'f', ' ', 'escape'].includes(key)) {
+        const gameKeys = ['a', 'd', 'w', 's', 'r', 'f', ' ', 'escape'];
+        if (this.currentDimension === '3D') {
+            gameKeys.push('q', 'e'); // Additional 3D controls if needed
+        }
+        if (gameKeys.includes(key)) {
             event.preventDefault();
         }
         
@@ -229,27 +236,42 @@ class Input {
         
         // Emit move event if input changed
         if (this.currentInput.magnitude() > this.config.deadZone) {
-            this.emit('move', {
-                x: this.currentInput.x,
-                y: this.currentInput.y,
+            const moveData = {
+                x: this.currentInput.x || 0,
+                y: this.currentInput.y || 0,
                 z: 0,
                 source: this.getPrimaryInputSource(),
                 timestamp: Date.now()
-            });
+            };
+            this.emit('move', moveData);
         }
     }
     
     calculateRawInput() {
         let input = VectorND.zero();
         
-        // Keyboard input (A/D for 2D Pong)
-        if (this.keys['a']) input.x -= 1;
-        if (this.keys['d']) input.x += 1;
+        // Keyboard input - different mappings for different dimensions
+        if (this.currentDimension === '2D') {
+            // 2D: A/D for X axis movement
+            if (this.keys['a']) input.x -= 1;
+            if (this.keys['d']) input.x += 1;
+        } else if (this.currentDimension === '3D') {
+            // 3D: A/D for X axis, W/S for Y axis
+            if (this.keys['a']) input.x -= 1;
+            if (this.keys['d']) input.x += 1;
+            if (this.keys['w']) input.y += 1;
+            if (this.keys['s']) input.y -= 1;
+        }
         
         // Mouse input (if mouse is down or always active)
         if (this.mouse.isDown || this.config.alwaysMouseControl) {
             input.x = this.mouse.x * this.config.mouseSensitivity;
             input.y = this.mouse.y * this.config.mouseSensitivity;
+            
+            // In 3D mode, mouse can also control Z axis with wheel
+            if (this.currentDimension === '3D') {
+                // Z axis control could be added here if needed
+            }
         }
         
         // Touch input
@@ -262,6 +284,9 @@ class Input {
         if (this.phone.connected) {
             input.x = this.phone.position.x;
             input.y = this.phone.position.y;
+            if (this.currentDimension === '3D') {
+                input.z = this.phone.position.z || 0;
+            }
         }
         
         this.rawInput = input;
@@ -378,6 +403,12 @@ class Input {
     
     getRawInput() {
         return this.rawInput.clone();
+    }
+    
+    // Set current game dimension for input mapping
+    setDimension(dimension) {
+        this.currentDimension = dimension;
+        console.log(`Input set to ${dimension} mode`);
     }
     
     reset() {

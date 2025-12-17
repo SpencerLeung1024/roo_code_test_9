@@ -368,7 +368,7 @@
                 <label for="dimensionSelect">Dimension:</label>
                 <select id="dimensionSelect">
                     <option value="2D">2D Pong</option>
-                    <option value="3D" disabled>3D Pong (Coming Soon)</option>
+                    <option value="3D">3D Pong</option>
                     <option value="4D" disabled>4D Pong (Coming Soon)</option>
                 </select>
             </div>
@@ -418,20 +418,55 @@
         <div id="controlsUI" class="ui-panel">
             <h3>Controls</h3>
             
-            <div class="control-item">
-                <span class="control-key">A</span> Move Left
+            <div id="controls2D">
+                <div class="control-item">
+                    <span class="control-key">A</span> Move Left
+                </div>
+                <div class="control-item">
+                    <span class="control-key">D</span> Move Right
+                </div>
+                <div class="control-item">
+                    <span class="control-key">Mouse</span> Position Control
+                </div>
+                <div class="control-item">
+                    <span class="control-key">Space</span> Pause/Resume
+                </div>
+                <div class="control-item">
+                    <span class="control-key">ESC</span> Leave Game
+                </div>
             </div>
-            <div class="control-item">
-                <span class="control-key">D</span> Move Right
-            </div>
-            <div class="control-item">
-                <span class="control-key">Mouse</span> Position Control
-            </div>
-            <div class="control-item">
-                <span class="control-key">Space</span> Pause/Resume
-            </div>
-            <div class="control-item">
-                <span class="control-key">ESC</span> Leave Game
+            
+            <div id="controls3D" style="display: none;">
+                <div class="control-item">
+                    <span class="control-key">A</span> Move Left (X)
+                </div>
+                <div class="control-item">
+                    <span class="control-key">D</span> Move Right (X)
+                </div>
+                <div class="control-item">
+                    <span class="control-key">W</span> Move Up (Y)
+                </div>
+                <div class="control-item">
+                    <span class="control-key">S</span> Move Down (Y)
+                </div>
+                <div class="control-item">
+                    <span class="control-key">Mouse</span> Position Control (X/Y)
+                </div>
+                <div class="control-item">
+                    <span class="control-key">Mouse Wheel</span> Zoom (3D)
+                </div>
+                <div class="control-item">
+                    <span class="control-key">Mouse Drag</span> Rotate Camera (3D)
+                </div>
+                <div class="control-item">
+                    <span class="control-key">Double Click</span> Toggle Auto-Rotate (3D)
+                </div>
+                <div class="control-item">
+                    <span class="control-key">Space</span> Pause/Resume
+                </div>
+                <div class="control-item">
+                    <span class="control-key">ESC</span> Leave Game
+                </div>
             </div>
             
             <div style="margin-top: 15px;">
@@ -460,6 +495,12 @@
                 <div class="player-score">
                     <strong>P4:</strong> <span id="scoreP4">0</span>
                 </div>
+                <div class="player-score" id="scoreP5Container" style="display: none;">
+                    <strong>P5:</strong> <span id="scoreP5">0</span>
+                </div>
+                <div class="player-score" id="scoreP6Container" style="display: none;">
+                    <strong>P6:</strong> <span id="scoreP6">0</span>
+                </div>
             </div>
         </div>
         
@@ -479,9 +520,12 @@
         <!-- Game State Overlays -->
         <div id="waitingOverlay" class="game-overlay active">
             <div class="overlay-content">
-                <div class="overlay-title">Welcome to 2D Pong</div>
-                <div class="overlay-message">Select your player and settings, then click Start Game</div>
-                <button class="button" onclick="document.getElementById('waitingOverlay').classList.remove('active')">Got it!</button>
+                <div class="overlay-title">Welcome to 2D/3D Pong</div>
+                <div class="overlay-message">Select your dimension, player, and settings, then click Start Game</div>
+                <div class="overlay-message" style="margin-top: 10px; font-size: 0.9em; color: #88ffcc;">
+                    <strong>3D Mode:</strong> Use mouse drag to rotate camera, scroll to zoom
+                </div>
+                <button class="button" id="gotItButton">Got it!</button>
             </div>
         </div>
         

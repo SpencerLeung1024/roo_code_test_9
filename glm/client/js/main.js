@@ -1,4 +1,4 @@
-// Main entry point for the 2D Pong client application
+// Main entry point for the 2D and 3D Pong client application
 class GameClient {
     constructor() {
         // Core components
@@ -171,6 +171,14 @@ class GameClient {
         
         // Window resize
         window.addEventListener('resize', () => this.handleWindowResize());
+        
+        // Got it button
+        const gotItButton = document.getElementById('gotItButton');
+        if (gotItButton) {
+            gotItButton.addEventListener('click', () => {
+                this.ui.overlays.waiting.classList.remove('active');
+            });
+        }
     }
     
     setupNetworkEventListeners() {
@@ -424,7 +432,84 @@ class GameClient {
         if (this.game) {
             this.game.setDimension(dimension);
         }
+        if (this.input) {
+            this.input.setDimension(dimension);
+        }
+        if (this.renderer) {
+            this.renderer.setDimension(dimension);
+        }
         this.appState.currentDimension = dimension;
+        
+        // Update UI for 3D mode
+        this.updateUIForDimension(dimension);
+    }
+    
+    updateUIForDimension(dimension) {
+        // Update player selection options based on dimension
+        const playerSelect = this.ui.playerSelect;
+        playerSelect.innerHTML = '';
+        
+        if (dimension === '2D') {
+            playerSelect.innerHTML = `
+                <option value="P1">Player 1 (Left)</option>
+                <option value="P2">Player 2 (Right)</option>
+                <option value="P3">Player 3 (Bottom)</option>
+                <option value="P4">Player 4 (Top)</option>
+            `;
+        } else if (dimension === '3D') {
+            playerSelect.innerHTML = `
+                <option value="P1">Player 1 (Left)</option>
+                <option value="P2">Player 2 (Right)</option>
+                <option value="P3">Player 3 (Bottom)</option>
+                <option value="P4">Player 4 (Top)</option>
+                <option value="P5">Player 5 (Back)</option>
+                <option value="P6">Player 6 (Front)</option>
+            `;
+        }
+        
+        // Update controls display
+        this.updateControlsDisplay(dimension);
+    }
+    
+    updateControlsDisplay(dimension) {
+        const controlsUI = document.querySelector('#controlsUI .control-item');
+        if (controlsUI) {
+            if (dimension === '3D') {
+                // Update for 3D controls
+                controlsUI.innerHTML = `
+                    <div class="control-item">
+                        <span class="control-key">A</span> Move Left (X)
+                    </div>
+                    <div class="control-item">
+                        <span class="control-key">D</span> Move Right (X)
+                    </div>
+                    <div class="control-item">
+                        <span class="control-key">W</span> Move Up (Y)
+                    </div>
+                    <div class="control-item">
+                        <span class="control-key">S</span> Move Down (Y)
+                    </div>
+                    <div class="control-item">
+                        <span class="control-key">Mouse</span> Position Control (X/Y)
+                    </div>
+                    <div class="control-item">
+                        <span class="control-key">Mouse Wheel</span> Zoom (3D)
+                    </div>
+                    <div class="control-item">
+                        <span class="control-key">Mouse Drag</span> Rotate Camera (3D)
+                    </div>
+                    <div class="control-item">
+                        <span class="control-key">Double Click</span> Toggle Auto-Rotate (3D)
+                    </div>
+                    <div class="control-item">
+                        <span class="control-key">Space</span> Pause/Resume
+                    </div>
+                    <div class="control-item">
+                        <span class="control-key">ESC</span> Leave Game
+                    </div>
+                `;
+            }
+        }
     }
     
     handlePlayerChange(event) {

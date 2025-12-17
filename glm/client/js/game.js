@@ -1,4 +1,4 @@
-// Enhanced 2D game logic and state management with server synchronization
+// Enhanced 2D and 3D game logic and state management with server synchronization
 class Game {
     constructor() {
         this.dimension = '2D';
@@ -100,13 +100,24 @@ class Game {
     initializeGameState() {
         const playerCount = GAME_CONSTANTS.DIMENSIONS[this.dimension].players;
         
-        // Initialize ball
-        this.state.ball = {
-            position: VectorND.zero(),
-            velocity: VectorND.from2D(
+        // Initialize ball with dimension-appropriate velocity
+        let ballVelocity;
+        if (this.dimension === '2D') {
+            ballVelocity = VectorND.from2D(
                 Math.random() > 0.5 ? 1 : -1,
                 (Math.random() - 0.5) * 0.5
-            ).normalize().multiply(this.state.settings.pointSpeed),
+            );
+        } else if (this.dimension === '3D') {
+            ballVelocity = VectorND.from3D(
+                (Math.random() - 0.5) * 0.8,
+                (Math.random() - 0.5) * 0.8,
+                Math.random() > 0.5 ? 1 : -1
+            );
+        }
+        
+        this.state.ball = {
+            position: VectorND.zero(),
+            velocity: ballVelocity.normalize().multiply(this.state.settings.pointSpeed),
             radius: 0.2,
             lastHitBy: null,
             trail: []
@@ -178,10 +189,10 @@ class Game {
             const predictedPos = VectorND.fromObject(ball.position)
                 .add(VectorND.fromObject(ball.velocity).multiply(deltaTime));
             
-            // Simple boundary prediction for 2D
+            // Boundary prediction for different dimensions
+            const bounds = this.state.settings.playAreaSize;
+            
             if (this.dimension === '2D') {
-                const bounds = this.state.settings.playAreaSize;
-                
                 // Check X boundaries
                 if (Math.abs(predictedPos.x) > bounds.x / 2) {
                     ball.velocity.x *= -1;
@@ -193,6 +204,27 @@ class Game {
                 if (Math.abs(predictedPos.y) > bounds.y / 2) {
                     ball.velocity.y *= -1;
                     predictedPos.y = Math.sign(predictedPos.y) * bounds.y / 2;
+                    this.addCollisionEffect(predictedPos.clone());
+                }
+            } else if (this.dimension === '3D') {
+                // Check X boundaries
+                if (Math.abs(predictedPos.x) > bounds.x / 2) {
+                    ball.velocity.x *= -1;
+                    predictedPos.x = Math.sign(predictedPos.x) * bounds.x / 2;
+                    this.addCollisionEffect(predictedPos.clone());
+                }
+                
+                // Check Y boundaries
+                if (Math.abs(predictedPos.y) > bounds.y / 2) {
+                    ball.velocity.y *= -1;
+                    predictedPos.y = Math.sign(predictedPos.y) * bounds.y / 2;
+                    this.addCollisionEffect(predictedPos.clone());
+                }
+                
+                // Check Z boundaries
+                if (Math.abs(predictedPos.z) > bounds.z / 2) {
+                    ball.velocity.z *= -1;
+                    predictedPos.z = Math.sign(predictedPos.z) * bounds.z / 2;
                     this.addCollisionEffect(predictedPos.clone());
                 }
             }
@@ -211,14 +243,27 @@ class Game {
                 const moveVector = this.inputState.moveDirection.multiply(this.state.settings.paddleSpeed * deltaTime);
                 const newPos = VectorND.fromObject(player.position).add(moveVector);
                 
-                // Clamp to play area
+                // Clamp to play area based on player's axis
                 const bounds = this.state.settings.playAreaSize;
                 const halfPaddle = this.state.settings.paddleSize.x / 2;
+                const playerAxis = this.getPlayerAxis(playerId);
                 
-                if (this.getPlayerAxis(playerId) === 'x') {
-                    newPos.x = Math.max(-bounds.y / 2 + halfPaddle, Math.min(bounds.y / 2 - halfPaddle, newPos.x));
-                } else {
-                    newPos.y = Math.max(-bounds.x / 2 + halfPaddle, Math.min(bounds.x / 2 - halfPaddle, newPos.y));
+                if (playerAxis === 'x') {
+                    // Player moves along X axis (left/right walls)
+                    newPos.y = Math.max(-bounds.y / 2 + halfPaddle, Math.min(bounds.y / 2 - halfPaddle, newPos.y));
+                    if (this.dimension === '3D') {
+                        newPos.z = Math.max(-bounds.z / 2 + halfPaddle, Math.min(bounds.z / 2 - halfPaddle, newPos.z));
+                    }
+                } else if (playerAxis === 'y') {
+                    // Player moves along Y axis (top/bottom walls)
+                    newPos.x = Math.max(-bounds.x / 2 + halfPaddle, Math.min(bounds.x / 2 - halfPaddle, newPos.x));
+                    if (this.dimension === '3D') {
+                        newPos.z = Math.max(-bounds.z / 2 + halfPaddle, Math.min(bounds.z / 2 - halfPaddle, newPos.z));
+                    }
+                } else if (playerAxis === 'z') {
+                    // Player moves along Z axis (front/back walls) - 3D only
+                    newPos.x = Math.max(-bounds.x / 2 + halfPaddle, Math.min(bounds.x / 2 - halfPaddle, newPos.x));
+                    newPos.y = Math.max(-bounds.y / 2 + halfPaddle, Math.min(bounds.y / 2 - halfPaddle, newPos.y));
                 }
                 
                 this.localState.players[playerId] = newPos;
@@ -232,7 +277,27 @@ class Game {
         if (Math.abs(position.x) > 0) return 'x';
         if (Math.abs(position.y) > 0) return 'y';
         if (Math.abs(position.z) > 0) return 'z';
-        return 'w';
+        if (Math.abs(position.w) > 0) return 'w';
+        return 'x'; // Default fallback
+    }
+    
+    // Get the movement axes for a player (can be multiple in 3D)
+    getPlayerMovementAxes(playerId) {
+        const position = GAME_CONSTANTS.PLAYER_POSITIONS[this.dimension][playerId];
+        const axes = [];
+        
+        if (Math.abs(position.x) > 0) {
+            // Player on X face, can move on Y and Z axes
+            axes.push('y', 'z');
+        } else if (Math.abs(position.y) > 0) {
+            // Player on Y face, can move on X and Z axes
+            axes.push('x', 'z');
+        } else if (Math.abs(position.z) > 0) {
+            // Player on Z face, can move on X and Y axes
+            axes.push('x', 'y');
+        }
+        
+        return axes;
     }
     
     // Update ball trail effect
@@ -257,6 +322,36 @@ class Game {
             position: position,
             timestamp: Date.now(),
             duration: 500
+        });
+    }
+    
+    // Check for paddle collisions in 3D
+    checkPaddleCollisions3D(ballPos, ballRadius, players) {
+        Object.values(players).forEach(player => {
+            const playerPos = player.position;
+            const playerSize = player.size;
+            
+            // Simple AABB collision detection for 3D
+            const collision =
+                Math.abs(ballPos.x - playerPos.x) < (ballRadius + playerSize.x / 2) &&
+                Math.abs(ballPos.y - playerPos.y) < (ballRadius + playerSize.y / 2) &&
+                Math.abs(ballPos.z - playerPos.z) < (ballRadius + playerSize.z / 2);
+            
+            if (collision && ball.lastHitBy !== player.id) {
+                // Calculate bounce direction based on player position
+                const playerAxis = this.getPlayerAxis(player.id);
+                
+                if (playerAxis === 'x') {
+                    this.state.ball.velocity.x *= -1;
+                } else if (playerAxis === 'y') {
+                    this.state.ball.velocity.y *= -1;
+                } else if (playerAxis === 'z') {
+                    this.state.ball.velocity.z *= -1;
+                }
+                
+                this.state.ball.lastHitBy = player.id;
+                this.addCollisionEffect(ballPos.clone());
+            }
         });
     }
     
