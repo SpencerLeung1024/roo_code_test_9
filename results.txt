@@ -1,4 +1,10 @@
 - openai/gpt-5.2 > gpt
+$2.17, 2.41 Mtok, 65 requests
+Express.js
+Used phone roll, pitch, and yaw relative to the gravity vector instead of inertial measurement of position
+No paddle size or AI difficulty settings
+3D and 4D show 3 axes as colored lines from the origin
+There is no information on where the ball is in 3D and 4D
 
 - google/gemini-3-pro-preview > gemini
 
