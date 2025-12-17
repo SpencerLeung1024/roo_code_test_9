@@ -44,6 +44,15 @@ class GameManager {
                 this.isInitialized = true;
                 this.updateSettingsUI(state.settings);
             }
+
+            if (state.status === 'playing') {
+                document.getElementById('settings-panel').style.display = 'none';
+                document.getElementById('players-panel').style.display = 'none';
+                document.getElementById('qrcode-container').style.display = 'none';
+                const startBtn = document.getElementById('start-btn');
+                if (startBtn) startBtn.style.display = 'none';
+            }
+
             this.renderer.update(state);
             this.updatePlayersUI(state.sides);
         });
@@ -144,7 +153,8 @@ class GameManager {
         const container = document.getElementById('qrcode-container');
         const canvas = document.getElementById('qrcode');
         if (container && canvas) {
-            const url = `${window.location.protocol}//${window.location.host}/mobile.html?roomId=${roomId}&playerId=${playerId}`;
+            const port = window.location.port ? `:${window.location.port}` : '';
+            const url = `${window.location.protocol}//${window.location.hostname}${port}/mobile.html?roomId=${roomId}&playerId=${playerId}`;
             // Check if QRCode is loaded
             if (typeof QRCode !== 'undefined') {
                 QRCode.toCanvas(canvas, url, { width: 200 }, function (error) {

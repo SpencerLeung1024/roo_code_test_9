@@ -16,6 +16,33 @@ class InputHandler {
         window.addEventListener('keyup', (e) => {
             this.keys[e.code] = false;
         });
+
+        window.addEventListener('mousemove', (e) => {
+            // Ignore if right mouse button is held (used for camera control)
+            if (e.buttons === 2) return;
+
+            const sensitivity = 0.5;
+            const dx = e.movementX * sensitivity;
+            const dy = -e.movementY * sensitivity; // Invert Y so up is positive
+
+            if (dx !== 0) {
+                this.socket.emit('player_input', {
+                    roomId: this.roomId,
+                    axis: 0,
+                    value: dx,
+                    isAbsolute: false
+                });
+            }
+
+            if (dy !== 0) {
+                this.socket.emit('player_input', {
+                    roomId: this.roomId,
+                    axis: 1,
+                    value: dy,
+                    isAbsolute: false
+                });
+            }
+        });
     }
 
     startLoop() {

@@ -93,6 +93,10 @@ io.on('connection', (socket) => {
     socket.on('phoneInput', ({ roomId, playerId, position }) => {
         const room = gameManager.getRoom(roomId);
         if (room) {
+            if (!position || typeof position.x !== 'number' || typeof position.y !== 'number' || typeof position.z !== 'number') {
+                return;
+            }
+
             // Map position to axes
             // Scale factor: 50 (1 meter = 50 units)
             const scale = 50;

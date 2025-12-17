@@ -69,12 +69,21 @@ class Room {
     }
 
     addAI(side) {
-        if (this.sides[side].type !== 'wall') return; // Already occupied
+        console.log(`Adding AI to side ${side}`);
+        if (!this.sides[side]) {
+            console.error(`Side ${side} does not exist`);
+            return;
+        }
+        if (this.sides[side].type !== 'wall') {
+            console.log(`Side ${side} is already occupied by ${this.sides[side].type}`);
+            return;
+        }
 
         const aiId = 'AI_' + side + '_' + Date.now();
         const aiPlayer = new AIPlayer(aiId, side, this.dimension, this.settings);
         this.players[aiId] = aiPlayer;
         this.sides[side] = { type: 'bot', id: aiId };
+        console.log(`AI added: ${aiId}`);
         this.broadcastState();
     }
 
