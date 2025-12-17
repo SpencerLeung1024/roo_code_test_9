@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phone Controller - Multi-Dimensional Pong</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+        
+        h1 {
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+        
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        
+        .status.connecting {
+            background: rgba(255, 152, 0, 0.2);
+            border: 2px solid #ff9800;
+        }
+        
+        .status.connected {
+            background: rgba(76, 175, 80, 0.2);
+            border: 2px solid #4caf50;
+        }
+        
+        .status.error {
+            background: rgba(244, 67, 54, 0.2);
+            border: 2px solid #f44336;
+        }
+        
+        .control-button {
+            margin: 20px 0;
+            padding: 20px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(45deg, #4fc3f7, #29b6f6);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-height: 80px;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        
+        .control-button:active {
+            transform: scale(0.95);
+            background: linear-gradient(45deg, #29b6f6, #4fc3f7);
+        }
+        
+        .calibration-hint {
+            margin: 20px 0;
+            font-size: 0.9em;
+            color: #81c784;
+            line-height: 1.4;
+        }
+        
+        .game-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .position-data {
+            font-family: monospace;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 0.8em;
+        }
+    </style>
+    <script src="/socket.io/socket.io.js"></script>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Phone Controller</h1>
+        
+        <div class="game-info" id="gameInfo" style="display: none;">
+            <div><strong>Game:</strong> <span id="gameId"></span></div>
+            <div><strong>Player:</strong> <span id="playerName"></span></div>
+        </div>
+        
+        <div class="status connecting" id="status">
+            Connecting to server...
+        </div>
+        
+        <div class="calibration-hint" id="calibrationHint">
+            Hold the button to recalibrate your position.<br>
+            Release when ready to control.
+        </div>
+        
+        <button class="control-button" id="controlButton">
+            HOLD TO RECALIBRATE
+        </button>
+        
+        <div class="position-data" id="positionData" style="display: none;">
+            Position: <span id="posX">0</span>, <span id="posY">0</span>, <span id="posZ">0</span>
+        </div>
+    </div>
+
+    <script>
+        class PhoneController {
+            constructor() {
+                this.socket = null;
+                this.isConnected = false;
+                this.isCalibrating = true;
+                this.baselinePosition = { x: 0, y: 0, z: 0 };
+                this.currentPosition = { x: 0, y: 0, z: 0 };
+                this.gameData = null;
+                
+                this.initializeFromURL();
+                this.setupEventListeners();
+                this.connectToServer();
+            }
+            
+            initializeFromURL() {
+                const urlParams = new URLSearchParams(window.location.search);
+                const gameId = urlParams.get('gameId');
+                const playerId = urlParams.get('playerId');
+                
+                if (gameId && playerId) {
+                    this.gameData = { gameId, playerId };
+                } else {
+                    // Try to parse from hash or previous session
+                    const hash = window.location.hash.substring(1);
+                    if (hash) {
+                        try {
+                            const data = JSON.parse(decodeURIComponent(hash));
+                            this.gameData = data;
+                        } catch (e) {
+                            console.error('Failed to parse game data:', e);
+                        }
+                    }
+                }
+            }
+            
+            setupEventListeners() {
+                const button = document.getElementById('controlButton');
+                
+                button.addEventListener('mousedown', () => this.startCalibration());
+                button.addEventListener('mouseup', () => this.stopCalibration());
+                button.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    this.startCalibration();
+                });
+                button.addEventListener('touchend', (e) => {
+                    e.preventDefault();
+                    this.stopCalibration();
+                });
+                
+                // Device orientation
+                if (window.DeviceOrientationEvent) {
+                    window.addEventListener('deviceorientation', (e) => {
+                        this.handleOrientation(e);
+                    });
+                }
+                
+                // Device motion
+                if (window.DeviceMotionEvent) {
+                    window.addEventListener('devicemotion', (e) => {
+                        this.handleMotion(e);
+                    });
+                }
+            }
+            
+            connectToServer() {
+                this.socket = io();
+                
+                this.socket.on('connect', () => {
+                    this.isConnected = true;
+                    this.updateStatus('connected', 'Connected to game!');
+                    
+                    if (this.gameData) {
+                        this.socket.emit('phoneConnect', this.gameData);
+                        this.showGameInfo();
+                    }
+                });
+                
+                this.socket.on('disconnect', () => {
+                    this.isConnected = false;
+                    this.updateStatus('error', 'Connection lost');
+                });
+                
+                this.socket.on('phoneConnected', (data) => {
+                    this.updateStatus('connected', `Connected as ${data.player.name}`);
+                });
+                
+                this.socket.on('error', (data) => {
+                    this.updateStatus('error', data.message);
+                });
+            }
+            
+            startCalibration() {
+                this.isCalibrating = true;
+                this.baselinePosition = { ...this.currentPosition };
+                document.getElementById('controlButton').textContent = 'RELEASING...';
+                document.getElementById('calibrationHint').textContent = 'Hold steady, release when ready to control';
+            }
+            
+            stopCalibration() {
+                this.isCalibrating = false;
+                document.getElementById('controlButton').textContent = 'HOLD TO RECALIBRATE';
+                document.getElementById('calibrationHint').textContent = 'Move phone to control paddle. Hold button to recalibrate.';
+            }
+            
+            handleOrientation(event) {
+                if (this.isCalibrating) return;
+                
+                // Use device orientation for 3D control
+                const gamma = event.gamma || 0; // Left-right tilt
+                const beta = event.beta || 0;   // Front-back tilt
+                const alpha = event.alpha || 0; // Compass direction
+                
+                // Normalize and scale values
+                this.currentPosition.x = Math.max(-1, Math.min(1, gamma / 45));
+                this.currentPosition.y = Math.max(-1, Math.min(1, beta / 45));
+                
+                this.sendPosition();
+            }
+            
+            handleMotion(event) {
+                if (this.isCalibrating) return;
+                
+                // Use acceleration for fine control
+                if (event.acceleration) {
+                    const acc = event.acceleration;
+                    this.currentPosition.x += acc.x * 0.01;
+                    this.currentPosition.y += acc.y * 0.01;
+                    
+                    // Clamp values
+                    this.currentPosition.x = Math.max(-1, Math.min(1, this.currentPosition.x));
+                    this.currentPosition.y = Math.max(-1, Math.min(1, this.currentPosition.y));
+                }
+            }
+            
+            sendPosition() {
+                if (!this.isConnected || this.isCalibrating || !this.gameData) return;
+                
+                // Calculate relative position from baseline
+                const relativeX = this.currentPosition.x - this.baselinePosition.x;
+                const relativeY = this.currentPosition.y - this.baselinePosition.y;
+                const relativeZ = this.currentPosition.z - this.baselinePosition.z;
+                
+                const position = [relativeX * 50, relativeY * 50, relativeZ * 50];
+                
+                this.socket.emit('phonePosition', {
+                    playerId: this.gameData.playerId,
+                    position: position
+                });
+                
+                // Update display
+                this.updatePositionDisplay(position);
+            }
+            
+            updatePositionDisplay(position) {
+                document.getElementById('posX').textContent = position[0].toFixed(2);
+                document.getElementById('posY').textContent = position[1].toFixed(2);
+                document.getElementById('posZ').textContent = position[2].toFixed(2);
+            }
+            
+            updateStatus(type, message) {
+                const status = document.getElementById('status');
+                status.className = `status ${type}`;
+                status.textContent = message;
+                
+                if (type === 'connected') {
+                    document.getElementById('positionData').style.display = 'block';
+                }
+            }
+            
+            showGameInfo() {
+                if (this.gameData) {
+                    document.getElementById('gameInfo').style.display = 'block';
+                    document.getElementById('gameId').textContent = this.gameData.gameId;
+                }
+            }
+        }
+        
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new PhoneController();
+        });
+    </script>
+</body>
+</html>

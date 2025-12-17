@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Dimensional Pong</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="three.min.js"></script>
+</head>
+<body>
+    <div id="app">
+        <!-- Main Menu -->
+        <div id="mainMenu" class="screen active">
+            <div class="menu-container">
+                <h1>Multi-Dimensional Pong</h1>
+                <div class="menu-options">
+                    <button id="createGameBtn" class="btn primary">Create Game</button>
+                    <button id="joinGameBtn" class="btn secondary">Join Game</button>
+                    <button id="howToPlayBtn" class="btn info">How to Play</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Creation Screen -->
+        <div id="createGameScreen" class="screen">
+            <div class="menu-container">
+                <h2>Create New Game</h2>
+                <div class="form-group">
+                    <label for="playerName">Player Name:</label>
+                    <input type="text" id="playerName" placeholder="Enter your name" maxlength="20">
+                </div>
+                <div class="form-group">
+                    <label for="dimension">Dimension:</label>
+                    <select id="dimension">
+                        <option value="2">2D Pong (Classic)</option>
+                        <option value="3">3D Pong</option>
+                        <option value="4">4D Pong</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="gameSettings">Game Settings:</label>
+                    <div class="settings-grid">
+                        <div class="setting-item">
+                            <label for="ballSpeed">Ball Speed:</label>
+                            <input type="range" id="ballSpeed" min="1" max="10" value="5">
+                            <span id="ballSpeedValue">5</span>
+                        </div>
+                        <div class="setting-item">
+                            <label for="paddleSpeed">Paddle Speed:</label>
+                            <input type="range" id="paddleSpeed" min="1" max="15" value="8">
+                            <span id="paddleSpeedValue">8</span>
+                        </div>
+                        <div class="setting-item">
+                            <label for="paddleSize">Paddle Size:</label>
+                            <input type="range" id="paddleSize" min="10" max="50" value="20">
+                            <span id="paddleSizeValue">20</span>
+                        </div>
+                        <div class="setting-item">
+                            <label for="maxBounceAngle">Max Bounce Angle:</label>
+                            <input type="range" id="maxBounceAngle" min="15" max="90" value="45">
+                            <span id="maxBounceAngleValue">45°</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="menu-actions">
+                    <button id="createBtn" class="btn primary">Create Game</button>
+                    <button id="backToMenu1" class="btn secondary">Back</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Lobby Screen -->
+        <div id="gameLobbyScreen" class="screen">
+            <div class="lobby-container">
+                <h2>Game Lobby</h2>
+                <div class="game-info">
+                    <div class="game-id">
+                        <strong>Game ID:</strong> <span id="currentGameId"></span>
+                    </div>
+                    <div class="game-settings">
+                        <strong>Dimension:</strong> <span id="currentDimension"></span>D
+                        <strong>Status:</strong> <span id="gameStatus">Waiting for players...</span>
+                    </div>
+                </div>
+                <div class="qr-section">
+                    <h3>Phone Control</h3>
+                    <div id="qrCodeContainer">
+                        <canvas id="qrCodeCanvas"></canvas>
+                    </div>
+                    <p>Scan with your phone to control this player</p>
+                </div>
+                <div class="players-list">
+                    <h3>Players</h3>
+                    <div id="playersContainer"></div>
+                </div>
+                <div class="menu-actions">
+                    <button id="startGameBtn" class="btn primary">Start Game</button>
+                    <button id="backToMenu2" class="btn secondary">Back to Menu</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Join Game Screen -->
+        <div id="joinGameScreen" class="screen">
+            <div class="menu-container">
+                <h2>Join Game</h2>
+                <div class="form-group">
+                    <label for="joinGameId">Game ID:</label>
+                    <input type="text" id="joinGameId" placeholder="Enter game ID" maxlength="9">
+                </div>
+                <div class="form-group">
+                    <label for="joinPlayerName">Player Name:</label>
+                    <input type="text" id="joinPlayerName" placeholder="Enter your name" maxlength="20">
+                </div>
+                <div class="form-group">
+                    <label for="joinSide">Choose Side:</label>
+                    <select id="joinSide">
+                        <option value="P1">Player 1</option>
+                        <option value="P2">Player 2</option>
+                        <option value="P3">Player 3</option>
+                        <option value="P4">Player 4</option>
+                        <option value="P5">Player 5</option>
+                        <option value="P6">Player 6</option>
+                        <option value="P7">Player 7</option>
+                        <option value="P8">Player 8</option>
+                    </select>
+                </div>
+                <div class="menu-actions">
+                    <button id="joinBtn" class="btn primary">Join Game</button>
+                    <button id="backToMenu3" class="btn secondary">Back</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Screen -->
+        <div id="gameScreen" class="screen">
+            <div class="game-container">
+                <div class="game-header">
+                    <div class="game-info-bar">
+                        <span>Game ID: <span id="gameIdDisplay"></span></span>
+                        <span>Dimension: <span id="dimensionDisplay"></span>D</span>
+                        <span>Status: <span id="gameStatusDisplay">Playing</span></span>
+                    </div>
+                    <div class="scores">
+                        <div id="scoresContainer"></div>
+                    </div>
+                </div>
+                <div class="game-area">
+                    <canvas id="gameCanvas"></canvas>
+                    <div class="controls-hint">
+                        <div class="keyboard-controls">
+                            <strong>Keyboard:</strong>
+                            <span id="keyboardControls"></span>
+                        </div>
+                        <div class="mouse-controls">
+                            <strong>Mouse:</strong> Move to control paddle
+                        </div>
+                        <div class="phone-controls">
+                            <strong>Phone:</strong> Connected via QR code
+                        </div>
+                    </div>
+                </div>
+                <div class="game-controls">
+                    <button id="pauseBtn" class="btn">Pause</button>
+                    <button id="resumeBtn" class="btn" style="display: none;">Resume</button>
+                    <button id="backToMenu4" class="btn secondary">Back to Menu</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- How to Play Screen -->
+        <div id="howToPlayScreen" class="screen">
+            <div class="menu-container">
+                <h2>How to Play</h2>
+                <div class="instructions">
+                    <h3>2D Pong (Classic)</h3>
+                    <p>Classic paddle game. Move your paddle to hit the ball past your opponent.</p>
+                    
+                    <h3>3D Pong</h3>
+                    <p>Enhanced with depth. Control paddles in X and Y axes to navigate 3D space.</p>
+                    
+                    <h3>4D Pong</h3>
+                    <p>Ultimate challenge with hyperdimensional gameplay requiring X, Y, and Z axis control.</p>
+                    
+                    <h3>Controls</h3>
+                    <div class="control-grid">
+                        <div>
+                            <strong>Keyboard:</strong>
+                            <ul>
+                                <li>2D: A, D (X-axis)</li>
+                                <li>3D: A, D (X-axis), W, S (Y-axis)</li>
+                                <li>4D: A, D (X-axis), W, S (Y-axis), R, F (Z-axis)</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <strong>Mouse:</strong>
+                            <p>Move mouse to control paddle position</p>
+                        </div>
+                        <div>
+                            <strong>Phone:</strong>
+                            <p>Scan QR code to connect phone as controller</p>
+                        </div>
+                    </div>
+                    
+                    <h3>Game Rules</h3>
+                    <ul>
+                        <li>First player to create the game becomes the host</li>
+                        <li>Host can configure game settings and start the game</li>
+                        <li>Each player guards one side of the play area</li>
+                        <li>Score points by getting the ball past opponent's paddle</li>
+                        <li>AI opponents can be configured for empty sides</li>
+                    </ul>
+                </div>
+                <div class="menu-actions">
+                    <button id="backToMenu5" class="btn secondary">Back</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="socket.js"></script>
+    <script src="game.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
