@@ -4,6 +4,6 @@
 gpt/*
 gemini/*
 claude/*
-# kimi/*
-glm/*
+kimi/*
+# glm/*
 minimax/*
