@@ -15,6 +15,18 @@ class VectorN {
   }
 
   /**
+   * Fill all components with a specific value
+   * @param {number} value - Value to fill with
+   * @returns {VectorN} This vector (for chaining)
+   */
+  fill(value) {
+    for (let i = 0; i < this.dimension; i++) {
+      this.components[i] = value;
+    }
+    return this;
+  }
+
+  /**
    * Create a zero vector of specified dimension
    * @param {number} dimension - Number of dimensions
    * @returns {VectorN} Zero vector
