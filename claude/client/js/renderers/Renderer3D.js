@@ -117,17 +117,18 @@ export class Renderer3D extends BaseRenderer {
   
   /**
    * Create translucent face planes for depth reference
+   * Face indices follow physics: 2*axis + (sign > 0 ? 1 : 0)
    */
   createFacePlanes(size) {
     const halfSize = size / 2;
     
     const faceConfigs = [
-      { pos: [-halfSize, 0, 0], rot: [0, Math.PI / 2, 0], label: 'Left' },  // Face 0: X-
-      { pos: [halfSize, 0, 0], rot: [0, -Math.PI / 2, 0], label: 'Right' }, // Face 1: X+
-      { pos: [0, halfSize, 0], rot: [Math.PI / 2, 0, 0], label: 'Top' },    // Face 2: Y+
-      { pos: [0, -halfSize, 0], rot: [-Math.PI / 2, 0, 0], label: 'Bottom' }, // Face 3: Y-
-      { pos: [0, 0, halfSize], rot: [0, 0, 0], label: 'Front' },            // Face 4: Z+
-      { pos: [0, 0, -halfSize], rot: [0, Math.PI, 0], label: 'Back' }       // Face 5: Z-
+      { pos: [-halfSize, 0, 0], rot: [0, Math.PI / 2, 0], label: 'Left' },    // Face 0: X- (Left)
+      { pos: [halfSize, 0, 0], rot: [0, -Math.PI / 2, 0], label: 'Right' },   // Face 1: X+ (Right)
+      { pos: [0, -halfSize, 0], rot: [-Math.PI / 2, 0, 0], label: 'Bottom' }, // Face 2: Y- (Bottom)
+      { pos: [0, halfSize, 0], rot: [Math.PI / 2, 0, 0], label: 'Top' },      // Face 3: Y+ (Top)
+      { pos: [0, 0, -halfSize], rot: [0, Math.PI, 0], label: 'Back' },        // Face 4: Z- (Back)
+      { pos: [0, 0, halfSize], rot: [0, 0, 0], label: 'Front' }               // Face 5: Z+ (Front)
     ];
     
     faceConfigs.forEach((config, index) => {
@@ -154,18 +155,19 @@ export class Renderer3D extends BaseRenderer {
   
   /**
    * Create grids on each face for depth perception
+   * Face indices follow physics: 2*axis + (sign > 0 ? 1 : 0)
    */
   createFaceGrids(size) {
     const halfSize = size / 2;
     const divisions = 6;
     
     const faceConfigs = [
-      { pos: [-halfSize - 0.01, 0, 0], rot: [0, Math.PI / 2, 0] },
-      { pos: [halfSize + 0.01, 0, 0], rot: [0, -Math.PI / 2, 0] },
-      { pos: [0, halfSize + 0.01, 0], rot: [Math.PI / 2, 0, 0] },
-      { pos: [0, -halfSize - 0.01, 0], rot: [-Math.PI / 2, 0, 0] },
-      { pos: [0, 0, halfSize + 0.01], rot: [0, 0, 0] },
-      { pos: [0, 0, -halfSize - 0.01], rot: [0, Math.PI, 0] }
+      { pos: [-halfSize - 0.01, 0, 0], rot: [0, Math.PI / 2, 0] },     // Face 0: X- (Left)
+      { pos: [halfSize + 0.01, 0, 0], rot: [0, -Math.PI / 2, 0] },     // Face 1: X+ (Right)
+      { pos: [0, -halfSize - 0.01, 0], rot: [-Math.PI / 2, 0, 0] },    // Face 2: Y- (Bottom)
+      { pos: [0, halfSize + 0.01, 0], rot: [Math.PI / 2, 0, 0] },      // Face 3: Y+ (Top)
+      { pos: [0, 0, -halfSize - 0.01], rot: [0, Math.PI, 0] },         // Face 4: Z- (Back)
+      { pos: [0, 0, halfSize + 0.01], rot: [0, 0, 0] }                 // Face 5: Z+ (Front)
     ];
     
     faceConfigs.forEach((config, index) => {
@@ -290,7 +292,8 @@ export class Renderer3D extends BaseRenderer {
   
   /**
    * Create paddles for each face
-   * Face indices: 0=Left(-X), 1=Right(+X), 2=Top(+Y), 3=Bottom(-Y), 4=Front(+Z), 5=Back(-Z)
+   * Face indices follow physics: 2*axis + (sign > 0 ? 1 : 0)
+   * 0=Left(-X), 1=Right(+X), 2=Bottom(-Y), 3=Top(+Y), 4=Back(-Z), 5=Front(+Z)
    */
   createPaddles(faces) {
     // Clear existing paddles
@@ -330,15 +333,7 @@ export class Renderer3D extends BaseRenderer {
           paddle.userData.facePosition = halfSize + paddleThickness / 2;
           break;
           
-        case 2: // Top face (+Y)
-          paddle = this.createPaddle3D(paddleSize, paddleThickness, paddleSize, color);
-          paddle.position.set(0, halfSize + paddleThickness / 2, 0);
-          paddle.userData.axes = ['x', 'z'];
-          paddle.userData.faceAxis = 'y';
-          paddle.userData.facePosition = halfSize + paddleThickness / 2;
-          break;
-          
-        case 3: // Bottom face (-Y)
+        case 2: // Bottom face (-Y)
           paddle = this.createPaddle3D(paddleSize, paddleThickness, paddleSize, color);
           paddle.position.set(0, -halfSize - paddleThickness / 2, 0);
           paddle.userData.axes = ['x', 'z'];
@@ -346,20 +341,28 @@ export class Renderer3D extends BaseRenderer {
           paddle.userData.facePosition = -halfSize - paddleThickness / 2;
           break;
           
-        case 4: // Front face (+Z)
-          paddle = this.createPaddle3D(paddleSize, paddleSize, paddleThickness, color);
-          paddle.position.set(0, 0, halfSize + paddleThickness / 2);
-          paddle.userData.axes = ['x', 'y'];
-          paddle.userData.faceAxis = 'z';
+        case 3: // Top face (+Y)
+          paddle = this.createPaddle3D(paddleSize, paddleThickness, paddleSize, color);
+          paddle.position.set(0, halfSize + paddleThickness / 2, 0);
+          paddle.userData.axes = ['x', 'z'];
+          paddle.userData.faceAxis = 'y';
           paddle.userData.facePosition = halfSize + paddleThickness / 2;
           break;
           
-        case 5: // Back face (-Z)
+        case 4: // Back face (-Z)
           paddle = this.createPaddle3D(paddleSize, paddleSize, paddleThickness, color);
           paddle.position.set(0, 0, -halfSize - paddleThickness / 2);
           paddle.userData.axes = ['x', 'y'];
           paddle.userData.faceAxis = 'z';
           paddle.userData.facePosition = -halfSize - paddleThickness / 2;
+          break;
+          
+        case 5: // Front face (+Z)
+          paddle = this.createPaddle3D(paddleSize, paddleSize, paddleThickness, color);
+          paddle.position.set(0, 0, halfSize + paddleThickness / 2);
+          paddle.userData.axes = ['x', 'y'];
+          paddle.userData.faceAxis = 'z';
+          paddle.userData.facePosition = halfSize + paddleThickness / 2;
           break;
       }
       
@@ -427,6 +430,7 @@ export class Renderer3D extends BaseRenderer {
   /**
    * Update camera position based on player's face
    * Player sees their own face as the near face (behind them)
+   * Face indices: 0=Left(-X), 1=Right(+X), 2=Bottom(-Y), 3=Top(+Y), 4=Back(-Z), 5=Front(+Z)
    */
   updateCameraForFace() {
     const distance = 8;
@@ -439,17 +443,17 @@ export class Renderer3D extends BaseRenderer {
       case 1: // Right (+X) - camera behind player, looking towards -X
         this.targetCameraPosition.set(distance, height, 0);
         break;
-      case 2: // Top (+Y) - camera above, looking down
-        this.targetCameraPosition.set(0, distance, distance / 2);
-        break;
-      case 3: // Bottom (-Y) - camera below, looking up
+      case 2: // Bottom (-Y) - camera below, looking up
         this.targetCameraPosition.set(0, -distance, distance / 2);
         break;
-      case 4: // Front (+Z) - camera behind player, looking towards -Z
-        this.targetCameraPosition.set(0, height, distance);
+      case 3: // Top (+Y) - camera above, looking down
+        this.targetCameraPosition.set(0, distance, distance / 2);
         break;
-      case 5: // Back (-Z) - camera behind player, looking towards +Z
+      case 4: // Back (-Z) - camera behind player, looking towards +Z
         this.targetCameraPosition.set(0, height, -distance);
+        break;
+      case 5: // Front (+Z) - camera behind player, looking towards -Z
+        this.targetCameraPosition.set(0, height, distance);
         break;
       default:
         this.targetCameraPosition.set(6, 4, 6);

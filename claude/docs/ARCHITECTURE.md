@@ -132,51 +132,42 @@ sequenceDiagram
 
 ```
 claude/
-├── docs/                      # Documentation
-│   ├── ARCHITECTURE.md        # This file
-│   ├── GAME_ENGINE.md         # Physics and game logic
-│   ├── PROTOCOL.md            # WebSocket protocol
-│   └── UI_DESIGN.md           # Visual design
+├── README.md                  # Project documentation
+├── package.json               # Node.js dependencies and scripts
+│
+├── docs/                      # Architecture documentation
+│   ├── ARCHITECTURE.md        # This file - system design overview
+│   ├── GAME_ENGINE.md         # Physics and game logic details
+│   ├── PROTOCOL.md            # WebSocket message protocol
+│   └── UI_DESIGN.md           # Visual design specifications
 │
 ├── server/                    # Backend
-│   ├── index.js               # Entry point, Express + WS setup
-│   ├── room-manager.js        # Game room creation and management
-│   ├── game-manager.js        # Game state and orchestration
-│   ├── physics/
-│   │   ├── engine.js          # Main physics loop
-│   │   ├── collision.js       # N-dimensional collision detection
-│   │   └── vector.js          # N-dimensional vector math
-│   └── ai/
-│       └── controller.js      # AI opponent logic
+│   ├── index.js               # Entry point, Express + WebSocket setup
+│   ├── GameRoom.js            # Room management and game orchestration
+│   ├── GameState.js           # Game state management
+│   └── physics/
+│       ├── PhysicsEngine.js   # N-dimensional physics and collision
+│       └── VectorMath.js      # N-dimensional vector math utilities
 │
 ├── client/                    # Frontend
-│   ├── index.html             # Main entry point
-│   ├── phone.html             # Phone input interface
+│   ├── index.html             # Main game page
+│   ├── phone.html             # Phone controller interface
 │   ├── css/
 │   │   └── styles.css         # UI styling
 │   └── js/
-│       ├── main.js            # Application entry
-│       ├── network.js         # WebSocket client
-│       ├── input/
-│       │   ├── keyboard.js    # Keyboard controls
-│       │   ├── mouse.js       # Mouse controls
-│       │   └── phone.js       # Phone position client
-│       ├── renderer/
-│       │   ├── base.js        # Base renderer class
-│       │   ├── renderer-2d.js # 2D game renderer
-│       │   ├── renderer-3d.js # 3D game renderer
-│       │   └── renderer-4d.js # 4D game renderer
-│       └── ui/
-│           ├── lobby.js       # Game setup UI
-│           ├── hud.js         # In-game overlay
-│           └── qr-code.js     # QR code generation
+│       ├── main.js            # Application entry (network, input, UI)
+│       ├── PhoneController.js # Phone sensor handling
+│       └── renderers/
+│           ├── BaseRenderer.js     # Base renderer class
+│           ├── Renderer2D.js       # 2D game renderer
+│           ├── Renderer3D.js       # 3D game renderer
+│           ├── Renderer4D.js       # 4D game renderer
+│           └── RendererFactory.js  # Renderer instantiation
 │
 ├── shared/                    # Shared between client/server
-│   ├── constants.js           # Game constants, defaults
-│   ├── game-state.js          # State structure definitions
-│   └── vector.js              # Shared vector math
+│   └── constants.js           # Game constants, settings, message types
 │
-└── package.json               # Node.js dependencies
+└── .gitignore                 # Git ignore file
 ```
 
 ## Key Architectural Decisions
@@ -225,11 +216,15 @@ Each game exists in a "room" with its own state. This allows multiple concurrent
 ```json
 {
   "dependencies": {
-    "express": "^4.18.x",
-    "ws": "^8.x",
-    "qrcode": "^1.5.x"
+    "express": "^4.18.2",
+    "ws": "^8.16.0",
+    "qrcode": "^1.5.3",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
   }
 }
 ```
 
-Client-side Three.js loaded via CDN or bundled.
+Client-side Three.js loaded via CDN (jsDelivr).

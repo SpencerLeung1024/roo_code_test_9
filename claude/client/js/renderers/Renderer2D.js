@@ -261,7 +261,8 @@ export class Renderer2D extends BaseRenderer {
   
   /**
    * Create paddles for each side
-   * Face indices: 0=Left, 1=Right, 2=Top, 3=Bottom
+   * Face indices follow physics convention: 2*axis + (sign > 0 ? 1 : 0)
+   * 0=Left(-X), 1=Right(+X), 2=Bottom(-Y), 3=Top(+Y)
    */
   createPaddles(faces) {
     // Clear existing paddles
@@ -284,32 +285,32 @@ export class Renderer2D extends BaseRenderer {
       let paddle;
       
       switch (index) {
-        case 0: // Left side - vertical paddle
+        case 0: // Left side (-X) - vertical paddle
           paddle = this.createPaddle2D(paddleThickness, paddleLength, color);
           paddle.position.set(-halfSize - paddleThickness / 2, 0, 0.1);
           paddle.userData.axis = 'y';
           paddle.userData.positionOffset = new THREE.Vector3(-halfSize - paddleThickness / 2, 0, 0.1);
           break;
           
-        case 1: // Right side - vertical paddle
+        case 1: // Right side (+X) - vertical paddle
           paddle = this.createPaddle2D(paddleThickness, paddleLength, color);
           paddle.position.set(halfSize + paddleThickness / 2, 0, 0.1);
           paddle.userData.axis = 'y';
           paddle.userData.positionOffset = new THREE.Vector3(halfSize + paddleThickness / 2, 0, 0.1);
           break;
           
-        case 2: // Top side - horizontal paddle (y = max)
-          paddle = this.createPaddle2D(paddleLength, paddleThickness, color);
-          paddle.position.set(0, halfSize + paddleThickness / 2, 0.1);
-          paddle.userData.axis = 'x';
-          paddle.userData.positionOffset = new THREE.Vector3(0, halfSize + paddleThickness / 2, 0.1);
-          break;
-          
-        case 3: // Bottom side - horizontal paddle (y = min)
+        case 2: // Bottom side (-Y) - horizontal paddle (y = min)
           paddle = this.createPaddle2D(paddleLength, paddleThickness, color);
           paddle.position.set(0, -halfSize - paddleThickness / 2, 0.1);
           paddle.userData.axis = 'x';
           paddle.userData.positionOffset = new THREE.Vector3(0, -halfSize - paddleThickness / 2, 0.1);
+          break;
+          
+        case 3: // Top side (+Y) - horizontal paddle (y = max)
+          paddle = this.createPaddle2D(paddleLength, paddleThickness, color);
+          paddle.position.set(0, halfSize + paddleThickness / 2, 0.1);
+          paddle.userData.axis = 'x';
+          paddle.userData.positionOffset = new THREE.Vector3(0, halfSize + paddleThickness / 2, 0.1);
           break;
       }
       

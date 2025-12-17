@@ -77,11 +77,17 @@ export const AXIS_LABELS = {
 
 /**
  * Face labels for player positions
+ * Indexing follows: 2*axis + (sign > 0 ? 1 : 0)
+ * So each axis has: negative side first, positive side second
+ * - X axis: 0=Left(-X), 1=Right(+X)
+ * - Y axis: 2=Bottom(-Y), 3=Top(+Y)
+ * - Z axis: 4=Back(-Z), 5=Front(+Z)
+ * - W axis: 6=Ana(-W), 7=Kata(+W)
  */
 export const FACE_LABELS = {
-  2: ['Left', 'Right', 'Top', 'Bottom'],
-  3: ['Left', 'Right', 'Top', 'Bottom', 'Front', 'Back'],
-  4: ['Left', 'Right', 'Top', 'Bottom', 'Front', 'Back', 'Ana', 'Kata']
+  2: ['Left', 'Right', 'Bottom', 'Top'],
+  3: ['Left', 'Right', 'Bottom', 'Top', 'Back', 'Front'],
+  4: ['Left', 'Right', 'Bottom', 'Top', 'Back', 'Front', 'Ana', 'Kata']
 };
 
 /**

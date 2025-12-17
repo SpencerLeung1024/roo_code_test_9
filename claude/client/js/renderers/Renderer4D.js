@@ -429,6 +429,7 @@ export class Renderer4D extends BaseRenderer {
   
   /**
    * Create paddles for standard 3D faces (appear in both W views)
+   * Face indices follow physics: 2*axis + (sign > 0 ? 1 : 0)
    */
   createPaddles3DFace(index, color, paddleSize, paddleThickness, halfSize) {
     const configs = {
@@ -442,24 +443,24 @@ export class Renderer4D extends BaseRenderer {
         pos: [halfSize + paddleThickness / 2, 0, 0],
         axes: ['y', 'z']
       },
-      2: { // Top (+Y)
-        dims: [paddleSize, paddleThickness, paddleSize],
-        pos: [0, halfSize + paddleThickness / 2, 0],
-        axes: ['x', 'z']
-      },
-      3: { // Bottom (-Y)
+      2: { // Bottom (-Y)
         dims: [paddleSize, paddleThickness, paddleSize],
         pos: [0, -halfSize - paddleThickness / 2, 0],
         axes: ['x', 'z']
       },
-      4: { // Front (+Z)
-        dims: [paddleSize, paddleSize, paddleThickness],
-        pos: [0, 0, halfSize + paddleThickness / 2],
-        axes: ['x', 'y']
+      3: { // Top (+Y)
+        dims: [paddleSize, paddleThickness, paddleSize],
+        pos: [0, halfSize + paddleThickness / 2, 0],
+        axes: ['x', 'z']
       },
-      5: { // Back (-Z)
+      4: { // Back (-Z)
         dims: [paddleSize, paddleSize, paddleThickness],
         pos: [0, 0, -halfSize - paddleThickness / 2],
+        axes: ['x', 'y']
+      },
+      5: { // Front (+Z)
+        dims: [paddleSize, paddleSize, paddleThickness],
+        pos: [0, 0, halfSize + paddleThickness / 2],
         axes: ['x', 'y']
       }
     };
@@ -693,6 +694,7 @@ export class Renderer4D extends BaseRenderer {
   /**
    * Update camera for player's face
    * Camera is positioned behind the player (on their side) looking inward
+   * Face indices: 0=Left(-X), 1=Right(+X), 2=Bottom(-Y), 3=Top(+Y), 4=Back(-Z), 5=Front(+Z), 6=Ana(-W), 7=Kata(+W)
    */
   updateCameraForFace() {
     const distance = 5;
@@ -705,14 +707,14 @@ export class Renderer4D extends BaseRenderer {
     switch (this.playerFace) {
       case 0: targetPos = new THREE.Vector3(-distance, height, 0); break;  // Left (-X) - camera behind at -X
       case 1: targetPos = new THREE.Vector3(distance, height, 0); break;   // Right (+X) - camera behind at +X
-      case 2: targetPos = new THREE.Vector3(0, distance, distance/2); break;  // Top (+Y) - camera above
-      case 3: targetPos = new THREE.Vector3(0, -distance, distance/2); break; // Bottom (-Y) - camera below
-      case 4: targetPos = new THREE.Vector3(0, height, distance); break;   // Front (+Z) - camera behind at +Z
-      case 5: targetPos = new THREE.Vector3(0, height, -distance); break;  // Back (-Z) - camera behind at -Z
-      case 6: // W- face - focus on left view
+      case 2: targetPos = new THREE.Vector3(0, -distance, distance/2); break; // Bottom (-Y) - camera below
+      case 3: targetPos = new THREE.Vector3(0, distance, distance/2); break;  // Top (+Y) - camera above
+      case 4: targetPos = new THREE.Vector3(0, height, -distance); break;  // Back (-Z) - camera behind at -Z
+      case 5: targetPos = new THREE.Vector3(0, height, distance); break;   // Front (+Z) - camera behind at +Z
+      case 6: // Ana (-W) face - focus on left view
         targetPos = new THREE.Vector3(distance * 0.8, height, distance * 0.8);
         break;
-      case 7: // W+ face - focus on right view
+      case 7: // Kata (+W) face - focus on right view
         targetPos = new THREE.Vector3(distance * 0.8, height, distance * 0.8);
         break;
       default:

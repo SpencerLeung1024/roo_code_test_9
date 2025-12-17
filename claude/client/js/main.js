@@ -203,9 +203,13 @@ class PongND {
         this.updatePhoneStatus(myFace.phoneConnected);
       }
     }
-    // Hide game-over screen when returning to lobby (e.g., after reset)
+    // Handle returning to lobby (e.g., after reset or game end)
     if (payload.status === GAME_STATES.LOBBY) {
       document.getElementById('game-over').classList.add('hidden');
+      document.getElementById('hud').classList.add('hidden');
+      document.getElementById('pause-btn')?.classList.add('hidden');
+      document.getElementById('input-mode')?.classList.add('hidden');
+      document.getElementById('lobby').classList.remove('hidden');
     }
     this.updateLobbyUI();
   }
@@ -499,9 +503,9 @@ class PongND {
     if (reminder) reminder.remove();
     reminder = document.createElement('div');
     reminder.className = 'controls-reminder';
-    reminder.innerHTML = `<span>A/D</span>: X axis &nbsp;|&nbsp; <span>W/S</span>: Y axis &nbsp;|&nbsp; <span>R/F</span>: Z axis`;
+    reminder.innerHTML = `<span>A/D</span>: X (left/right) &nbsp;|&nbsp; <span>W/S</span>: Y (up/down) &nbsp;|&nbsp; <span>R/F</span>: Z (forward/back)`;
     document.body.appendChild(reminder);
-    setTimeout(() => reminder.remove(), 5000);
+    setTimeout(() => reminder.remove(), 7000);
   }
   
   update4DLabels() {

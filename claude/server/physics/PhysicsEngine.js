@@ -1,18 +1,26 @@
 /**
  * PhysicsEngine - N-Dimensional Physics System for Pong
- * 
+ *
  * Handles ball movement, collision detection, and paddle interactions
  * for 2D, 3D, and 4D game variants.
- * 
+ *
  * Coordinate Space:
  * - All axes normalized to [-1, 1]
  * - Ball position: N-dimensional array
  * - Ball velocity: N-dimensional array (direction * speed)
- * 
- * Face Indexing (2*axis + sign):
- * - 2D: 0=left(-X), 1=right(+X), 2=bottom(-Y), 3=top(+Y)
- * - 3D: add 4=near(-Z), 5=far(+Z)
- * - 4D: add 6=ana(-W), 7=kata(+W)
+ *
+ * Face Indexing Formula: faceIndex = 2 * axis + (sign > 0 ? 1 : 0)
+ * Each axis has: negative side at even index, positive side at odd index
+ *
+ * 2D (4 faces):
+ *   0=Left(-X), 1=Right(+X), 2=Bottom(-Y), 3=Top(+Y)
+ *
+ * 3D (6 faces):
+ *   0=Left(-X), 1=Right(+X), 2=Bottom(-Y), 3=Top(+Y), 4=Back(-Z), 5=Front(+Z)
+ *
+ * 4D (8 faces):
+ *   0=Left(-X), 1=Right(+X), 2=Bottom(-Y), 3=Top(+Y),
+ *   4=Back(-Z), 5=Front(+Z), 6=Ana(-W), 7=Kata(+W)
  */
 
 import { VectorMath } from './VectorMath.js';
