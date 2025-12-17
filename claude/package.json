@@ -1,0 +1,30 @@
+{
+  "name": "pong-nd",
+  "version": "1.0.0",
+  "description": "N-Dimensional Pong - A multiplayer Pong game supporting 2D, 3D, and 4D variants",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "nodemon server/index.js"
+  },
+  "keywords": [
+    "pong",
+    "game",
+    "multiplayer",
+    "threejs",
+    "websocket",
+    "4d"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "ws": "^8.16.0",
+    "qrcode": "^1.5.3",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pong-ND - N-Dimensional Pong</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Main container for Three.js canvas -->
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+  </div>
+  
+  <!-- UI Overlay -->
+  <div id="ui-overlay">
+    <!-- Lobby UI - shown before game starts -->
+    <div id="lobby" class="ui-panel">
+      <h1>Pong-ND</h1>
+      <p class="subtitle">N-Dimensional Pong</p>
+      
+      <!-- Game configuration (host only) -->
+      <div id="host-controls" class="hidden">
+        <h2>Game Settings <button id="toggle-settings-btn" class="toggle-btn" title="Collapse/Expand Settings">▼</button></h2>
+        
+        <div id="settings-panel" class="settings-panel">
+          <!-- Dimension Selection -->
+          <div class="setting-section">
+            <h3>Dimension</h3>
+            <div class="setting-group">
+              <div class="dimension-buttons">
+                <button class="dim-btn active" data-dim="2">2D Classic</button>
+                <button class="dim-btn" data-dim="3">3D Cube</button>
+                <button class="dim-btn" data-dim="4">4D Hypercube</button>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Ball Settings -->
+          <div class="setting-section">
+            <h3>Ball Settings</h3>
+            <div class="setting-group">
+              <label>
+                Ball Speed <span class="setting-value" id="ball-speed-val">1.0x</span>
+                <span class="tooltip" title="Base speed of the ball">ℹ️</span>
+              </label>
+              <input type="range" id="ball-speed" min="0.5" max="3" step="0.1" value="1">
+              <div class="slider-labels"><span>0.5x</span><span>3.0x</span></div>
+            </div>
+            <div class="setting-group">
+              <label>
+                Speed Increase on Hit <span class="setting-value" id="ball-speed-inc-val">0%</span>
+                <span class="tooltip" title="Ball speeds up each time it hits a paddle">ℹ️</span>
+              </label>
+              <input type="range" id="ball-speed-inc" min="0" max="10" step="0.5" value="1">
+              <div class="slider-labels"><span>0%</span><span>10%</span></div>
+            </div>
+          </div>
+          
+          <!-- Paddle Settings -->
+          <div class="setting-section">
+            <h3>Paddle Settings</h3>
+            <div class="setting-group">
+              <label>
+                Keyboard Movement Speed <span class="setting-value" id="paddle-speed-val">1.0x</span>
+                <span class="tooltip" title="How fast the paddle moves with keyboard (mouse has no limit)">ℹ️</span>
+              </label>
+              <input type="range" id="paddle-speed" min="0.5" max="2" step="0.1" value="1">
+              <div class="slider-labels"><span>0.5x</span><span>2.0x</span></div>
+            </div>
+            <div class="setting-group">
+              <label>
+                Paddle Size <span class="setting-value" id="paddle-size-val">0.25</span>
+                <span class="tooltip" title="Paddle size as fraction of play area">ℹ️</span>
+              </label>
+              <input type="range" id="paddle-size" min="0.1" max="0.5" step="0.05" value="0.25">
+              <div class="slider-labels"><span>0.1</span><span>0.5</span></div>
+            </div>
+          </div>
+          
+          <!-- Play Area Settings -->
+          <div class="setting-section">
+            <h3>Play Area</h3>
+            <div class="setting-group">
+              <label>
+                Size Multiplier <span class="setting-value" id="area-size-val">1.0x</span>
+                <span class="tooltip" title="Scales the entire play area">ℹ️</span>
+              </label>
+              <input type="range" id="area-size" min="0.8" max="1.5" step="0.1" value="1">
+              <div class="slider-labels"><span>0.8x</span><span>1.5x</span></div>
+            </div>
+          </div>
+          
+          <!-- Bounce Settings -->
+          <div class="setting-section">
+            <h3>Bounce Mechanics</h3>
+            <div class="setting-group">
+              <label>
+                Max Bounce Angle <span class="setting-value" id="bounce-angle-val">45°</span>
+                <span class="tooltip" title="Maximum deflection angle when ball hits paddle edge">ℹ️</span>
+              </label>
+              <input type="range" id="bounce-angle" min="15" max="60" step="5" value="45">
+              <div class="slider-labels"><span>15°</span><span>60°</span></div>
+            </div>
+          </div>
+          
+          <!-- AI Settings -->
+          <div class="setting-section">
+            <h3>AI Opponents</h3>
+            <div class="setting-group">
+              <label>
+                Position Error <span class="setting-value" id="ai-error-val">0.1</span>
+                <span class="tooltip" title="Random error in AI position prediction (0 = perfect)">ℹ️</span>
+              </label>
+              <input type="range" id="ai-error" min="0" max="0.2" step="0.01" value="0.1">
+              <div class="slider-labels"><span>0</span><span>0.2</span></div>
+            </div>
+            <div class="setting-group">
+              <label>
+                Max Speed <span class="setting-value" id="ai-max-speed-val">1.0x</span>
+                <span class="tooltip" title="Maximum paddle movement speed for AI">ℹ️</span>
+              </label>
+              <input type="range" id="ai-max-speed" min="0.5" max="1.5" step="0.1" value="1">
+              <div class="slider-labels"><span>0.5x</span><span>1.5x</span></div>
+            </div>
+            <div class="setting-group">
+              <label>
+                Reaction Delay <span class="setting-value" id="ai-delay-val">0.1s</span>
+                <span class="tooltip" title="Delay before AI reacts to ball movement">ℹ️</span>
+              </label>
+              <input type="range" id="ai-delay" min="0" max="0.5" step="0.05" value="0.1">
+              <div class="slider-labels"><span>0s</span><span>0.5s</span></div>
+            </div>
+          </div>
+          
+          <!-- Score Settings -->
+          <div class="setting-section">
+            <h3>Scoring</h3>
+            <div class="setting-group">
+              <label>
+                Score to Win <span class="setting-value" id="score-win-val">11</span>
+              </label>
+              <input type="range" id="score-win" min="5" max="21" step="1" value="11">
+              <div class="slider-labels"><span>5</span><span>21</span></div>
+            </div>
+          </div>
+          
+          <!-- Reset Button -->
+          <div class="setting-actions">
+            <button id="reset-settings-btn" class="btn btn-secondary">Reset to Defaults</button>
+            <button id="apply-settings-btn" class="btn btn-primary">Apply Settings</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Player selection -->
+      <div id="player-selection">
+        <h2>Select Your Position</h2>
+        
+        <!-- Visual play area representation -->
+        <div id="play-area-visual" class="play-area-2d">
+          <div class="center-area">
+            <span class="ball-indicator">●</span>
+          </div>
+        </div>
+        
+        <!-- Player slots grid -->
+        <div id="player-slots"></div>
+        
+        <!-- Legend -->
+        <div id="slot-legend">
+          <div class="legend-item"><span class="legend-icon player-icon">👤</span> Player</div>
+          <div class="legend-item"><span class="legend-icon ai-icon">🤖</span> AI</div>
+          <div class="legend-item"><span class="legend-icon wall-icon">🧱</span> Wall</div>
+        </div>
+      </div>
+      
+      <!-- Start button -->
+      <button id="start-game-btn" class="btn btn-success" disabled>Start Game</button>
+    </div>
+    
+    <!-- In-game HUD -->
+    <div id="hud" class="hidden">
+      <div id="scoreboard"></div>
+      <div id="fps-counter"></div>
+    </div>
+    
+    <!-- Game over screen -->
+    <div id="game-over" class="ui-panel hidden">
+      <h1>Game Over</h1>
+      <div id="final-scores"></div>
+      <button id="play-again-btn" class="btn btn-success">Play Again</button>
+    </div>
+  </div>
+  
+  <!-- Controls Help Overlay -->
+  <div id="controls-help-overlay" class="overlay hidden">
+    <div class="help-content">
+      <h2>Controls</h2>
+      <button id="close-help-btn" class="close-btn">×</button>
+      
+      <div id="help-content-2d" class="help-dimension">
+        <h3>2D Pong Controls</h3>
+        <div class="keyboard-layout">
+          <div class="key-row">
+            <div class="key">A</div>
+            <div class="key-label">←</div>
+            <div class="key">D</div>
+            <div class="key-label">→</div>
+          </div>
+          <div class="key-description">or Arrow Keys (Left/Right)</div>
+        </div>
+        <p class="control-note">Mouse: Move left/right to control paddle position directly</p>
+      </div>
+      
+      <div id="help-content-3d" class="help-dimension hidden">
+        <h3>3D Pong Controls</h3>
+        <div class="keyboard-layout">
+          <div class="key-row">
+            <div class="key">W</div>
+          </div>
+          <div class="key-row">
+            <div class="key">A</div>
+            <div class="key">S</div>
+            <div class="key">D</div>
+          </div>
+          <div class="key-description">WASD or Arrow Keys for X/Y movement</div>
+        </div>
+        <p class="control-note">Mouse: Move in any direction to control paddle position</p>
+      </div>
+      
+      <div id="help-content-4d" class="help-dimension hidden">
+        <h3>4D Pong Controls</h3>
+        <div class="keyboard-layout">
+          <div class="key-row">
+            <div class="key">R</div>
+            <div class="key-label">Z+</div>
+          </div>
+          <div class="key-row">
+            <div class="key">W</div>
+          </div>
+          <div class="key-row">
+            <div class="key">A</div>
+            <div class="key">S</div>
+            <div class="key">D</div>
+          </div>
+          <div class="key-row">
+            <div class="key">F</div>
+            <div class="key-label">Z-</div>
+          </div>
+        </div>
+        <p class="control-note">Mouse: X/Y axis | R/F keys: Z axis</p>
+      </div>
+      
+      <div class="general-controls">
+        <h3>General Controls</h3>
+        <div class="control-row">
+          <span class="key">Space</span>
+          <span>Toggle Ready (Lobby)</span>
+        </div>
+        <div class="control-row">
+          <span class="key">P</span> or <span class="key">Esc</span>
+          <span>Pause Game</span>
+        </div>
+        <div class="control-row">
+          <span class="key">H</span> or <span class="key">?</span>
+          <span>Toggle this Help</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Pause button (during gameplay) -->
+  <button id="pause-btn" class="hidden">⏸ Pause</button>
+  
+  <!-- Help button -->
+  <button id="help-btn" title="Show Controls (H)">?</button>
+  
+  <!-- Connection status indicator -->
+  <div id="connection-status">
+    <span class="status-dot"></span>
+    <span class="status-text">Connecting...</span>
+  </div>
+  
+  <!-- Input mode indicator -->
+  <div id="input-mode" class="hidden">
+    <span class="mode-icon">⌨️</span>
+    <span class="mode-text">Keyboard</span>
+  </div>
+  
+  <!-- Load Three.js from CDN -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+  
+  <!-- QRCode library for generating QR codes -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  
+  <!-- Main application entry point -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
