@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D, 3D, and 4D Pong</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            color: #ffffff;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        #gameContainer {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #gameCanvas {
+            border: 2px solid #00ff88;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.3);
+            max-width: 100%;
+            max-height: 100%;
+        }
+        
+        /* UI Panels */
+        .ui-panel {
+            position: absolute;
+            background: rgba(10, 14, 39, 0.95);
+            border: 1px solid #00ff88;
+            border-radius: 10px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .ui-panel:hover {
+            box-shadow: 0 12px 40px rgba(0, 255, 136, 0.2);
+        }
+        
+        #gameUI {
+            top: 20px;
+            left: 20px;
+            min-width: 280px;
+        }
+        
+        #controlsUI {
+            bottom: 20px;
+            left: 20px;
+            min-width: 280px;
+        }
+        
+        #scoreUI {
+            top: 20px;
+            right: 20px;
+            min-width: 200px;
+            text-align: center;
+        }
+        
+        #connectionUI {
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            min-width: 300px;
+            text-align: center;
+        }
+        
+        /* Typography */
+        h3 {
+            color: #00ff88;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 2px solid #00ff88;
+            padding-bottom: 8px;
+        }
+        
+        h4 {
+            color: #88ffcc;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+        
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #a0b0c0;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+        
+        select, input[type="range"], input[type="number"] {
+            width: 100%;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid #00ff88;
+            border-radius: 5px;
+            color: #ffffff;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+        }
+        
+        select:focus, input:focus {
+            outline: none;
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+        }
+        
+        select option {
+            background: #1a1f3a;
+            color: #ffffff;
+        }
+        
+        /* Buttons */
+        .button {
+            background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+            color: #0a0e27;
+            border: none;
+            padding: 12px 24px;
+            margin: 5px;
+            cursor: pointer;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 255, 136, 0.3);
+        }
+        
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 255, 136, 0.4);
+            background: linear-gradient(135deg, #00ff99 0%, #00dd77 100%);
+        }
+        
+        .button:active {
+            transform: translateY(0);
+        }
+        
+        .button.secondary {
+            background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%);
+            box-shadow: 0 4px 15px rgba(255, 68, 68, 0.3);
+        }
+        
+        .button.secondary:hover {
+            background: linear-gradient(135deg, #ff5555 0%, #dd1111 100%);
+            box-shadow: 0 6px 20px rgba(255, 68, 68, 0.4);
+        }
+        
+        .button:disabled {
+            background: #444444;
+            color: #888888;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        /* Status Indicators */
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-indicator.connected {
+            background: #00ff88;
+        }
+        
+        .status-indicator.connecting {
+            background: #ffaa00;
+        }
+        
+        .status-indicator.disconnected {
+            background: #ff4444;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        /* Score Display */
+        .score-display {
+            font-size: 2em;
+            font-weight: bold;
+            color: #00ff88;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+            margin: 10px 0;
+        }
+        
+        .player-score {
+            margin: 5px 0;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+            border-left: 3px solid #00ff88;
+        }
+        
+        /* Controls Display */
+        .control-item {
+            margin: 8px 0;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+        
+        .control-key {
+            display: inline-block;
+            background: #00ff88;
+            color: #0a0e27;
+            padding: 2px 8px;
+            border-radius: 3px;
+            font-weight: bold;
+            margin-right: 8px;
+            min-width: 30px;
+            text-align: center;
+        }
+        
+        /* Settings Sliders */
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .slider-value {
+            min-width: 40px;
+            text-align: right;
+            color: #00ff88;
+            font-weight: bold;
+        }
+        
+        /* QR Code Container */
+        #qrCode {
+            margin: 15px 0;
+            padding: 15px;
+            background: #ffffff;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        #qrCode.active {
+            display: block;
+        }
+        
+        /* Game State Overlay */
+        .game-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(10, 14, 39, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        
+        .game-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .overlay-content {
+            text-align: center;
+            padding: 40px;
+            background: rgba(26, 31, 58, 0.95);
+            border: 2px solid #00ff88;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        
+        .overlay-title {
+            font-size: 2.5em;
+            color: #00ff88;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+        }
+        
+        .overlay-message {
+            font-size: 1.2em;
+            color: #a0b0c0;
+            margin-bottom: 30px;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .ui-panel {
+                padding: 15px;
+                min-width: 200px;
+            }
+            
+            #gameUI, #controlsUI {
+                position: relative;
+                margin: 10px;
+            }
+            
+            #gameContainer {
+                flex-direction: column;
+            }
+            
+            .button {
+                padding: 10px 20px;
+                font-size: 0.8em;
+            }
+        }
+        
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #00ff88;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Hidden class */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+        
+        <!-- Game Settings UI -->
+        <div id="gameUI" class="ui-panel">
+            <h3>Game Settings</h3>
+            
+            <div class="form-group">
+                <label for="dimensionSelect">Dimension:</label>
+                <select id="dimensionSelect">
+                    <option value="2D">2D Pong</option>
+                    <option value="3D" disabled>3D Pong (Coming Soon)</option>
+                    <option value="4D" disabled>4D Pong (Coming Soon)</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="playerSelect">Player:</label>
+                <select id="playerSelect">
+                    <option value="P1">Player 1 (Left)</option>
+                    <option value="P2">Player 2 (Right)</option>
+                    <option value="P3">Player 3 (Bottom)</option>
+                    <option value="P4">Player 4 (Top)</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="ballSpeed">Ball Speed:</label>
+                <div class="slider-container">
+                    <input type="range" id="ballSpeed" min="1" max="10" value="5">
+                    <span class="slider-value" id="ballSpeedValue">5</span>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="paddleSpeed">Paddle Speed:</label>
+                <div class="slider-container">
+                    <input type="range" id="paddleSpeed" min="1" max="15" value="8">
+                    <span class="slider-value" id="paddleSpeedValue">8</span>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="maxScore">Max Score:</label>
+                <div class="slider-container">
+                    <input type="range" id="maxScore" min="1" max="20" value="10">
+                    <span class="slider-value" id="maxScoreValue">10</span>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="button" id="startButton">Start Game</button>
+                <button class="button secondary" id="pauseButton" disabled>Pause</button>
+                <button class="button secondary" id="resetButton">Reset</button>
+            </div>
+        </div>
+        
+        <!-- Controls UI -->
+        <div id="controlsUI" class="ui-panel">
+            <h3>Controls</h3>
+            
+            <div class="control-item">
+                <span class="control-key">A</span> Move Left
+            </div>
+            <div class="control-item">
+                <span class="control-key">D</span> Move Right
+            </div>
+            <div class="control-item">
+                <span class="control-key">Mouse</span> Position Control
+            </div>
+            <div class="control-item">
+                <span class="control-key">Space</span> Pause/Resume
+            </div>
+            <div class="control-item">
+                <span class="control-key">ESC</span> Leave Game
+            </div>
+            
+            <div style="margin-top: 15px;">
+                <button class="button" id="phoneButton">Connect Phone</button>
+            </div>
+            
+            <div id="qrCode">
+                <!-- QR code will be generated here -->
+                <p style="color: #000; text-align: center;">Scan with phone for motion control</p>
+            </div>
+        </div>
+        
+        <!-- Score UI -->
+        <div id="scoreUI" class="ui-panel">
+            <h3>Score</h3>
+            <div id="scoreDisplay">
+                <div class="player-score">
+                    <strong>P1:</strong> <span id="scoreP1">0</span>
+                </div>
+                <div class="player-score">
+                    <strong>P2:</strong> <span id="scoreP2">0</span>
+                </div>
+                <div class="player-score">
+                    <strong>P3:</strong> <span id="scoreP3">0</span>
+                </div>
+                <div class="player-score">
+                    <strong>P4:</strong> <span id="scoreP4">0</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Connection Status UI -->
+        <div id="connectionUI" class="ui-panel">
+            <h3>Connection Status</h3>
+            <div>
+                <span class="status-indicator disconnected" id="statusIndicator"></span>
+                <span id="statusText">Disconnected</span>
+            </div>
+            <div style="margin-top: 10px; font-size: 0.9em;">
+                <div>Latency: <span id="latencyDisplay">--</span>ms</div>
+                <div>Players: <span id="playerCountDisplay">0</span>/4</div>
+            </div>
+        </div>
+        
+        <!-- Game State Overlays -->
+        <div id="waitingOverlay" class="game-overlay active">
+            <div class="overlay-content">
+                <div class="overlay-title">Welcome to 2D Pong</div>
+                <div class="overlay-message">Select your player and settings, then click Start Game</div>
+                <button class="button" onclick="document.getElementById('waitingOverlay').classList.remove('active')">Got it!</button>
+            </div>
+        </div>
+        
+        <div id="gameOverOverlay" class="game-overlay">
+            <div class="overlay-content">
+                <div class="overlay-title">Game Over!</div>
+                <div class="overlay-message" id="gameOverMessage">Player X Wins!</div>
+                <button class="button" onclick="location.reload()">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- Socket.io -->
+    <script src="/socket.io/socket.io.js"></script>
+    
+    <!-- Game Scripts -->
+    <script src="js/VectorND.js"></script>
+    <script src="../shared/constants.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/renderer.js"></script>
+    <script src="js/input.js"></script>
+    <script src="js/network.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
