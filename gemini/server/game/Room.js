@@ -43,8 +43,21 @@ class Room {
         
         // If side is not specified, find first available
         if (side === undefined) {
+            // Preference order: Side 2 (Bottom), Side 3 (Top), then others
+            // This ensures Player 1 gets A/D (X-axis) control by default
+            const preference = [];
+            if (this.dimension >= 2) {
+                preference.push(2);
+                preference.push(3);
+            }
             for (let i = 0; i < 2 * this.dimension; i++) {
-                if (this.sides[i].type === 'wall') { // Assuming 'wall' is free slot
+                if (i !== 2 && i !== 3) {
+                    preference.push(i);
+                }
+            }
+
+            for (const i of preference) {
+                if (this.sides[i] && this.sides[i].type === 'wall') {
                     side = i;
                     break;
                 }

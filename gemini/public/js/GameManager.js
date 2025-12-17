@@ -35,7 +35,7 @@ class GameManager {
                 this.showStartButton();
             }
 
-            this.generateQRCode(this.roomId, this.playerId);
+            this.generateQRCode(this.roomId, this.playerId, data.ip);
         });
 
         this.socket.on('game_state', (state) => {
@@ -108,10 +108,18 @@ class GameManager {
 
     updatePlayersUI(sides) {
         const list = document.getElementById('players-list');
-        if (!list) return;
+        if (!list) {
+            console.error('players-list element not found');
+            return;
+        }
         list.innerHTML = '';
         
-        if (!sides) return;
+        if (!sides) {
+            console.warn('No sides data received');
+            return;
+        }
+
+        console.log('Updating players list with sides:', sides);
 
         Object.keys(sides).forEach(sideIndex => {
             const side = sides[sideIndex];
@@ -149,12 +157,15 @@ class GameManager {
         this.socket.emit('join_game', { roomId });
     }
 
-    generateQRCode(roomId, playerId) {
+    generateQRCode(roomId, playerId, ip) {
         const container = document.getElementById('qrcode-container');
         const canvas = document.getElementById('qrcode');
         if (container && canvas) {
             const port = window.location.port ? `:${window.location.port}` : '';
-            const url = `${window.location.protocol}//${window.location.hostname}${port}/mobile.html?roomId=${roomId}&playerId=${playerId}`;
+            const hostname = ip || window.location.hostname;
+            const url = `${window.location.protocol}//${hostname}${port}/mobile.html?roomId=${roomId}&playerId=${playerId}`;
+            console.log('Generating QR Code for URL:', url);
+            
             // Check if QRCode is loaded
             if (typeof QRCode !== 'undefined') {
                 QRCode.toCanvas(canvas, url, { width: 200 }, function (error) {

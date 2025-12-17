@@ -2,6 +2,7 @@ const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const path = require('path');
+const os = require('os');
 const GameManager = require('./game/GameManager');
 
 const app = express();
@@ -18,6 +19,20 @@ app.use(express.static(path.join(__dirname, '../public')));
 io.on('connection', (socket) => {
     console.log('A user connected:', socket.id);
 
+    // Get local IP address
+    const getLocalIP = () => {
+        const interfaces = os.networkInterfaces();
+        for (const name of Object.keys(interfaces)) {
+            for (const iface of interfaces[name]) {
+                if (iface.family === 'IPv4' && !iface.internal) {
+                    return iface.address;
+                }
+            }
+        }
+        return 'localhost';
+    };
+    const localIP = getLocalIP();
+
     socket.on('create_game', (options) => {
         const roomId = Math.random().toString(36).substring(2, 7).toUpperCase();
         const room = gameManager.createRoom(roomId);
@@ -29,7 +44,7 @@ io.on('connection', (socket) => {
         socket.join(roomId);
         // Host joins as player automatically
         const player = room.addPlayer(socket.id);
-        socket.emit('room_joined', { roomId, playerId: socket.id, role: 'host', side: player ? player.side : -1 });
+        socket.emit('room_joined', { roomId, playerId: socket.id, role: 'host', side: player ? player.side : -1, ip: localIP });
     });
 
     socket.on('join_game', ({ roomId }) => {
@@ -38,7 +53,7 @@ io.on('connection', (socket) => {
             socket.join(roomId);
             const player = room.addPlayer(socket.id);
             if (player) {
-                socket.emit('room_joined', { roomId, playerId: socket.id, role: 'player', side: player.side });
+                socket.emit('room_joined', { roomId, playerId: socket.id, role: 'player', side: player.side, ip: localIP });
             } else {
                 socket.emit('error', { message: 'Room full' });
             }
@@ -91,6 +106,7 @@ io.on('connection', (socket) => {
     });
 
     socket.on('phoneInput', ({ roomId, playerId, position }) => {
+        console.log(`Phone input from ${playerId} in ${roomId}:`, position);
         const room = gameManager.getRoom(roomId);
         if (room) {
             if (!position || typeof position.x !== 'number' || typeof position.y !== 'number' || typeof position.z !== 'number') {
