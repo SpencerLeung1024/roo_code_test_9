@@ -3,7 +3,7 @@
 # Otherwise all the files will blow out the context
 gpt/*
 gemini/*
-# claude/*
-kimi/*
+claude/*
+# kimi/*
 glm/*
 minimax/*

@@ -15,6 +15,16 @@ Broken axes inputs in 3D and 4D
 Phone control doesn't work
 
 - anthropic/claude-opus-4.5 > claude
+$24.5, 13.9 Mtok, 214 requests
+Express.js
+Slopus (it really likes neon)
+Has a stronger ability to make incremental improvements than the others, but still got stuck at the end
+Only left and right are opponents of each other (the dot going through left is a point for right)
+The other sides give points to themselves for letting the dot through
+Pressing R/F resets your X and Y positions to 0 so playing with R/F + mouse is impossible
+Used phone roll, pitch, and yaw relative to the gravity vector instead of inertial measurement of position
+Phone control only works the first game
+On secondary computers the game setup menu does not re-appear when the host restarts the game
 
 - moonshotai/kimi-k2-thinking > kimi
 
