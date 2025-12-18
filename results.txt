@@ -8,7 +8,7 @@ There is no information on where the ball is in 3D and 4D
 
 - google/gemini-3-pro-preview > gemini
 $3.82, 4.44 Mtok, 211 requests
-Express.js
+Express.js, Socket.io
 2D game area is scaled incorrectly
 Unable to configure sides between AI or wall
 Broken axes inputs in 3D and 4D
@@ -16,7 +16,7 @@ Phone control doesn't work
 
 - anthropic/claude-opus-4.5 > claude
 $24.5, 13.9 Mtok, 214 requests
-Express.js
+Express.js, ws
 Slopus (it really likes neon)
 Has a stronger ability to make incremental improvements than the others, but still got stuck at the end
 Only left and right are opponents of each other (the dot going through left is a point for right)
@@ -27,19 +27,25 @@ Phone control only works the first game
 On secondary computers the game setup menu does not re-appear when the host restarts the game
 
 - moonshotai/kimi-k2-thinking > kimi
-$???, Moonshot AI does not show Mtok or requests
+$1.28, Moonshot AI does not show Mtok or requests
 Used direct API to Moonshot AI
-Express.js
+Express.js, Socket.IO
 Page scripts errored on loading
 Got stuck trying to edit files
 
 - z-ai/glm-4.6 > glm
 $2.42, 7.89 Mtok, 153 requests
 Used Z.AI through OpenRouter
-Express.js
+Express.js, Socket.io
 Second computer to connect couldn't close the instructions
 No QR code to connect phone
 Game doesn't work. Dot and paddles positions are stuck
 Got stuck trying to edit files
 
 - minimax/minimax-m2 > minimax
+$1.12, 4.31 Mtok, 110 requests
+Used MiniMax through OpenRouter
+Express.js, Socket.IO
+Phone was stuck on "Connecting to server..."
+Game doesn't work. Nothing is visible
+It kept saying that all tests were done (they weren't)

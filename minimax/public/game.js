@@ -55,6 +55,9 @@ class PongGame {
         
         // Set up canvas resize
         this.onWindowResize();
+        
+        // Start animation loop for 2D
+        this.animate();
     }
 
     create2DGameObjects() {
@@ -431,8 +434,11 @@ class PongGame {
 
     render2D() {
         // Clear canvas
-        this.ctx.fillStyle = '#000';
+        this.ctx.fillStyle = '#000510';
         this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+        
+        // Draw field grid
+        this.draw2DGrid();
         
         // Draw game objects
         this.draw2DObjects();
@@ -476,7 +482,39 @@ class PongGame {
             this.settings.fieldSize * 2 * scale,
             this.settings.fieldSize * 2 * scale
         );
-    }
+        }
+        
+        draw2DGrid() {
+            const centerX = this.canvas.width / 2;
+            const centerY = this.canvas.height / 2;
+            const scale = Math.min(this.canvas.width, this.canvas.height) / (this.settings.fieldSize * 2);
+            
+            // Draw center lines
+            this.ctx.strokeStyle = '#333';
+            this.ctx.lineWidth = 1;
+            
+            // Vertical center line
+            this.ctx.beginPath();
+            this.ctx.moveTo(centerX, 0);
+            this.ctx.lineTo(centerX, this.canvas.height);
+            this.ctx.stroke();
+            
+            // Horizontal center line
+            this.ctx.beginPath();
+            this.ctx.moveTo(0, centerY);
+            this.ctx.lineTo(this.canvas.width, centerY);
+            this.ctx.stroke();
+            
+            // Draw field boundaries
+            this.ctx.strokeStyle = '#555';
+            this.ctx.lineWidth = 2;
+            this.ctx.strokeRect(
+                centerX - this.settings.fieldSize * scale,
+                centerY - this.settings.fieldSize * scale,
+                this.settings.fieldSize * 2 * scale,
+                this.settings.fieldSize * 2 * scale
+            );
+        }
 
     // Public methods
     start() {
@@ -542,7 +580,12 @@ class PongGame {
     resizeCanvas(width, height) {
         this.canvas.width = width;
         this.canvas.height = height;
-        this.renderer.setSize(width, height);
+        
+        // Only set renderer size if Three.js renderer exists (3D/4D games)
+        if (this.renderer) {
+            this.renderer.setSize(width, height);
+        }
+        
         this.onWindowResize();
     }
 

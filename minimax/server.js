@@ -153,7 +153,8 @@ io.on('connection', (socket) => {
 
       // Generate QR code for phone connection
       const localIP = getLocalIP();
-      const baseUrl = `http://${localIP}:${PORT}`;
+      const port = process.env.PORT || 3000;
+      const baseUrl = `http://${localIP}:${port}`;
       
       const qrUrl = `${baseUrl}/phone.html?gameId=${game.id}&playerId=${socket.id}`;
       const qrCode = await QRCode.toDataURL(qrUrl);
@@ -193,7 +194,8 @@ io.on('connection', (socket) => {
       
       // Generate QR code for the new player
       const localIP = getLocalIP();
-      const baseUrl = `http://${localIP}:${PORT}`;
+      const port = process.env.PORT || 3000;
+      const baseUrl = `http://${localIP}:${port}`;
       const qrUrl = `${baseUrl}/phone.html?gameId=${game.id}&playerId=${socket.id}`;
       const qrCode = await QRCode.toDataURL(qrUrl);
       
