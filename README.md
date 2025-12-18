@@ -1,5 +1,7 @@
 # Roo Code Test 9: 2D, 3D, and 4D Pong
 
+![Title Image and Summary of Results](IMAGES/wai6sam6mo1jiu3jin4gau3sei3wai4jing4.jpg)
+
 It's the end of 2025. Can AI models make 4D Pong?
 
 The highly anticipated sequel to [Roo Code Test 5](https://github.com/SpencerLeung1024/roo_code_test_5).
