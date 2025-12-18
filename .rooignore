@@ -6,4 +6,6 @@ gemini/*
 claude/*
 kimi/*
 glm/*
-# minimax/*
+minimax/*
+# The report
+IMAGES/*
